@@ -25,6 +25,9 @@ test("the first screen holds the name, one line, and the native control", async 
   await expect(page.getByRole("heading", { name: "Uğur" })).toBeVisible();
   await expect(pronunciationLine(page)).toBeVisible();
   await expect(nativeControl(page)).toBeVisible();
+  const mascot = page.locator(".name-mascot");
+  await expect(mascot).toHaveCSS("opacity", "0");
+  await expect(mascot).toHaveCSS("opacity", "1", { timeout: 2_500 });
   await expect(playingState(page)).toHaveText("");
   await expect(page.getByText(MEANING)).toBeHidden();
 });
@@ -199,4 +202,11 @@ test("both clips are served", async ({ request }) => {
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("audio/mpeg");
   }
+});
+
+test("the mascot sprite is served", async ({ request }) => {
+  const response = await request.get("/mascot/ugur-mascot-climb-sprites.png");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/png");
 });

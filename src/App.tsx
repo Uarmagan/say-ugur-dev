@@ -1,6 +1,7 @@
 import { preload } from "./audio/player";
 import { usePlayerState } from "./audio/usePlayerState";
 import { NameHero } from "./components/NameHero";
+import { NameMascot } from "./components/NameMascot";
 import { NativeControl } from "./components/NativeControl";
 import { PronunciationDialog } from "./components/PronunciationDialog";
 
@@ -38,6 +39,8 @@ export function App() {
         </span>
         <NativeControl />
       </div>
+
+      <NameMascot />
     </main>
   );
 }

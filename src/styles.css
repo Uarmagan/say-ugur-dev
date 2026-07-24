@@ -107,9 +107,118 @@
   }
 }
 
+.name-mascot {
+  position: fixed;
+  right: clamp(0rem, 1vw, 0.75rem);
+  bottom: 0;
+  z-index: 10;
+  width: clamp(6.5rem, 13vw, 9.2rem);
+  pointer-events: none;
+  opacity: 0;
+  animation: mascot-reveal 1s step-end forwards;
+}
+
+.name-mascot__sprite {
+  width: 100%;
+  aspect-ratio: 170 / 103;
+  background-image: url("/mascot/ugur-mascot-climb-sprites.png");
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 1600% 100%;
+  image-rendering: pixelated;
+  animation:
+    mascot-climb 2.1s steps(15, end) 1s forwards,
+    mascot-point 3.2s steps(1, end) 3.1s infinite;
+}
+
+.name-mascot__bubble {
+  position: absolute;
+  right: 62%;
+  bottom: 104%;
+  width: max-content;
+  max-width: 9rem;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid #151514;
+  border-radius: 0.8rem;
+  background: #ecebe6;
+  color: #1a1a19;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.2);
+  transform-origin: right bottom;
+  animation: mascot-bubble 500ms var(--ease-press) 3.2s both;
+}
+
+.name-mascot__bubble::after {
+  content: "";
+  position: absolute;
+  right: -0.45rem;
+  bottom: 0.45rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-right: 2px solid #151514;
+  border-bottom: 2px solid #151514;
+  background: #ecebe6;
+  transform: rotate(-45deg);
+}
+
+@keyframes mascot-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mascot-climb {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* step-end holds each value until the next keyframe, so 54% must restate the
+   base frame or the blink lasts until 100%. */
+@keyframes mascot-point {
+  0%,
+  42%,
+  54%,
+  100% {
+    background-position: 93.3333% 0;
+  }
+
+  48% {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes mascot-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dialog[open] {
     transition: opacity 200ms ease;
+  }
+
+  .name-mascot__sprite,
+  .name-mascot__bubble {
+    animation: none;
+  }
+
+  .name-mascot__bubble {
+    opacity: 1;
+    transform: none;
+  }
+
+  .name-mascot__sprite {
+    background-position: 93.3333% 0;
   }
 
   @starting-style {
