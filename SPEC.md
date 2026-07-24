@@ -100,6 +100,7 @@ Press feedback lives in one place: a `.press` class in the stylesheet. The dip g
 
 ## Frontend behavior
 
+- **App** centres everything in a `min-h-svh` column. Not `min-h-screen`: that compiles to `100vh`, and on a phone `100vh` is the viewport measured with the address bar hidden, so the page comes out taller than the visible area and scrolls for no reason. `svh` is the height with the bar showing, so the screen always fits, and because nothing scrolls the bar never hides and the centred content never shifts. No test guards this — a headless viewport resolves `vh` and `svh` to the same number, so the test would pass either way, and a test that cannot fail is worse than none.
 - **NameHero** renders `Uğur` as one `<button>`, not three segments. Clicking it plays `ugur-english`, the guide. Clicking it while it plays stops it. The letters carry no underline, no glow, and no per-letter behavior.
 - **NativeControl**: a small `<button>` holding `public/flag-tr.svg` and a speaker glyph, both `aria-hidden`, with `aria-label="Hear it natively, in Turkish"` and `aria-pressed` tracking playback. It plays `ugur-turkish`, and a `data-playing` attribute drives the accent color on the glyph through `group-data-[playing]:` variants. This is the page's one icon-only control (see Accessibility).
 - **Status**: a `role="status"` region in `App`, `sr-only`, holding "playing the guide…" or "playing in Turkish…". Screen readers hear which clip started. Nothing is printed on the first screen (see Accessibility).

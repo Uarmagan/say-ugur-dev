@@ -22,7 +22,12 @@ export function App() {
       onPointerMove={preload}
       onPointerDown={preload}
       onFocus={preload}
-      className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-text"
+      // svh, not vh: on a phone 100vh is the viewport with the address bar
+      // hidden, so the page ends up taller than what you can see and scrolls
+      // for no reason. svh is the height with the bar showing, so it always
+      // fits — and because nothing scrolls, the bar never hides and the
+      // centred content never shifts.
+      className="flex min-h-svh flex-col items-center justify-center bg-background px-6 text-text"
     >
       <NameHero />
 
