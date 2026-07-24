@@ -11,7 +11,7 @@ export function NativeControl() {
       aria-label="Hear it natively, in Turkish"
       aria-pressed={active}
       data-playing={active || undefined}
-      className="press group flex items-center gap-2 rounded-sm [--press-scale:0.94] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="press tap group flex items-center gap-2 rounded-sm [--press-scale:0.94] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       onClick={() => (active ? stop() : play("ugur-turkish"))}
     >
       <img

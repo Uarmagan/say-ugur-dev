@@ -50,11 +50,22 @@
   --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* The ground belongs on the root, not on <main>. Paint it lower down and every
+   visitor gets a white page until React mounts, and a white band under the
+   thumb whenever a phone bounces the scroll past the end. color-scheme carries
+   the same news to the scrollbars and the browser's own chrome. */
+html {
+  background-color: var(--color-background);
+  color-scheme: dark;
+}
+
 /* Press feedback, one definition for every pressable control. Reduced motion
    drops the movement and keeps the color change.
 
-   The dip goes in fast and comes out slow. A press should feel caught the
-   instant the finger lands, and a release should feel let go.
+   The dip goes in fast and comes out slower. A press should feel caught the
+   instant the finger lands, and a release should feel let go. The release
+   stays at 160ms: longer reads as lag, and scaled text is rasterised at its
+   pre-transform size, so the hero sits soft for as long as it runs.
 
    Scale is a ratio, so the same 0.98 moves the 120px hero by 2px and an 18px
    glyph by a third of that — invisible. Small controls override the variable. */
@@ -62,7 +73,7 @@
   --press-scale: 0.98;
   cursor: pointer;
   transition:
-    transform 260ms var(--ease-press),
+    transform 160ms var(--ease-press),
     color 160ms var(--ease-press),
     opacity 160ms var(--ease-press);
 }
@@ -78,28 +89,80 @@
   }
 }
 
-/* The dialog entrance. Neither @starting-style nor ::backdrop has a Tailwind
-   variant, so both live here. */
+/* The row's two controls are the height of their own text, 20px and 18px, and a
+   thumb needs 44. Growing the box would push the row apart and drag the focus
+   ring out with it, so the hit area grows on a pseudo-element instead and the
+   box stays the size of the label. */
+.tap {
+  position: relative;
+}
+
+.tap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: max(100%, 44px);
+  translate: 0 -50%;
+}
+
+/* The dialog, in and out. Nothing here has a Tailwind variant — not
+   @starting-style, not ::backdrop, not the discrete transitions.
+
+   The way out retraces the way in. Holding display and overlay with
+   allow-discrete keeps the panel in the top layer while it fades, and that is
+   the whole trick: without it the browser drops it in a single frame and there
+   is nothing left on screen to animate.
+
+   A transition takes its timing from the state it runs toward, so the closed
+   rule carries the exit and the open rule carries the entrance. The exit is
+   quicker — by then the visitor has decided and is waiting on us.
+
+   Origin stays centred. The trigger sits behind the panel rather than beside
+   it, so there is no edge to grow out of. */
+.dialog {
+  --dialog-scale: 0.96;
+  opacity: 0;
+  transform: scale(var(--dialog-scale));
+  transition:
+    opacity 140ms var(--ease-press),
+    transform 140ms var(--ease-press),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
+}
+
 .dialog[open] {
   opacity: 1;
   transform: scale(1);
-  /* Grow up out of the row that opened it, not out of thin air. */
-  transform-origin: 50% 100%;
   transition:
     opacity 200ms var(--ease-press),
-    transform 200ms var(--ease-press);
+    transform 200ms var(--ease-press),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition:
+    opacity 140ms var(--ease-press),
+    overlay 140ms allow-discrete,
+    display 140ms allow-discrete;
 }
 
 .dialog[open]::backdrop {
-  background: rgb(0 0 0 / 0.5);
   opacity: 1;
-  transition: opacity 200ms var(--ease-press);
+  transition:
+    opacity 200ms var(--ease-press),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
 }
 
 @starting-style {
   .dialog[open] {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(var(--dialog-scale));
   }
 
   .dialog[open]::backdrop {
@@ -126,14 +189,18 @@
   background-position: 0 0;
   background-size: 1600% 100%;
   image-rendering: pixelated;
+  /* One blink, not a loop. An endless blink in the corner never lets the eye
+     settle, and blinking content that runs past five seconds has to be
+     stoppable (WCAG 2.2.2) — a single 3.2s cycle sidesteps that and leaves the
+     sprite holding its point. */
   animation:
     mascot-climb 2.1s steps(15, end) 1s forwards,
-    mascot-point 3.2s steps(1, end) 3.1s infinite;
+    mascot-point 3.2s steps(1, end) 3.1s 1 forwards;
 }
 
 .name-mascot__bubble {
   position: absolute;
-  right: 62%;
+  right: 25%;
   bottom: 104%;
   width: max-content;
   max-width: 9rem;
@@ -153,14 +220,41 @@
 .name-mascot__bubble::after {
   content: "";
   position: absolute;
-  right: -0.45rem;
-  bottom: 0.45rem;
+  right: 0.9rem;
+  bottom: -0.45rem;
   width: 0.8rem;
   height: 0.8rem;
   border-right: 2px solid #151514;
   border-bottom: 2px solid #151514;
   background: #ecebe6;
-  transform: rotate(-45deg);
+  transform: rotate(45deg);
+}
+
+/* The words hold their space from the start — the bubble pops at full
+   size, then the text streams into it. */
+.name-mascot__bubble span {
+  opacity: 0;
+  animation: mascot-word 240ms var(--ease-press) both;
+}
+
+.name-mascot__bubble span:nth-of-type(1) {
+  animation-delay: 3.5s;
+}
+
+.name-mascot__bubble span:nth-of-type(2) {
+  animation-delay: 3.65s;
+}
+
+.name-mascot__bubble span:nth-of-type(3) {
+  animation-delay: 3.8s;
+}
+
+.name-mascot__bubble span:nth-of-type(4) {
+  animation-delay: 3.95s;
+}
+
+.name-mascot__bubble span:nth-of-type(5) {
+  animation-delay: 4.1s;
 }
 
 @keyframes mascot-reveal {
@@ -190,6 +284,12 @@
   }
 }
 
+@keyframes mascot-word {
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes mascot-bubble {
   from {
     opacity: 0;
@@ -203,27 +303,36 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog[open] {
-    transition: opacity 200ms ease;
+  /* One line drops the movement and keeps the fade. Overriding the transition
+     instead would take the discrete display and overlay steps with it, and the
+     exit would go back to happening in a single frame. */
+  .dialog {
+    --dialog-scale: 1;
   }
 
+  /* The container was missing from this list, so everything inside froze at
+     its end state and then the whole mascot popped in a second later. */
+  .name-mascot,
   .name-mascot__sprite,
-  .name-mascot__bubble {
+  .name-mascot__bubble,
+  .name-mascot__bubble span {
     animation: none;
   }
 
-  .name-mascot__bubble {
+  .name-mascot {
     opacity: 1;
+  }
+
+  .name-mascot__bubble,
+  .name-mascot__bubble span {
+    opacity: 1;
+  }
+
+  .name-mascot__bubble {
     transform: none;
   }
 
   .name-mascot__sprite {
     background-position: 93.3333% 0;
-  }
-
-  @starting-style {
-    .dialog[open] {
-      transform: none;
-    }
   }
 }

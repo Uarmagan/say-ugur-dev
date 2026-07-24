@@ -16,6 +16,45 @@ const pronunciationLine = (page: Page) =>
   page.getByRole("button", { name: "see the pronunciation" });
 const playingState = (page: Page) => page.getByRole("status");
 
+interface Frame {
+  display: string;
+  opacity: number;
+  transform: string;
+}
+
+// Every frame of the dialog's exit, read inside the page. A retrying matcher
+// cannot do this job: toBeHidden would wait the fade out and pass just as
+// happily on an exit that never ran.
+const filmDialogExit = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<Frame[]>((resolve) => {
+        const dialog = document.querySelector("dialog")!;
+        const frames: Frame[] = [];
+        const start = performance.now();
+        dialog.close();
+        const tick = () => {
+          const style = getComputedStyle(dialog);
+          frames.push({
+            display: style.display,
+            opacity: Number(style.opacity),
+            transform: style.transform,
+          });
+          if (style.display !== "none" && performance.now() - start < 1_000) {
+            requestAnimationFrame(tick);
+          } else {
+            resolve(frames);
+          }
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+
+const stillMoving = (frame: Frame) =>
+  frame.display !== "none" && frame.opacity > 0 && frame.opacity < 1;
+
+const IDENTITY = ["none", "matrix(1, 0, 0, 1, 0, 0)"];
+
 test("the first screen holds the name, one line, and the native control", async ({
   page,
 }) => {
@@ -132,6 +171,38 @@ test("a backdrop click closes the dialog and gives focus back", async ({
 
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(pronunciationLine(page)).toBeFocused();
+});
+
+test("the dialog fades and shrinks on the way out", async ({ page }) => {
+  await page.goto("/");
+  await pronunciationLine(page).click();
+  // Settled, not merely visible. Close it mid-entrance and the transition
+  // retargets from wherever it had got to, which is nothing to film.
+  await expect(page.getByRole("dialog")).toHaveCSS("opacity", "1");
+
+  const frames = await filmDialogExit(page);
+
+  expect(frames.filter(stillMoving).length).toBeGreaterThan(0);
+  // The way out retraces the way in: it shrinks as well as fades.
+  expect(frames.some((frame) => !IDENTITY.includes(frame.transform))).toBe(true);
+  expect(frames.at(-1)?.display).toBe("none");
+});
+
+test("the dialog still fades out under reduced motion, without moving", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await pronunciationLine(page).click();
+  // Settled, not merely visible. Close it mid-entrance and the transition
+  // retargets from wherever it had got to, which is nothing to film.
+  await expect(page.getByRole("dialog")).toHaveCSS("opacity", "1");
+
+  const frames = await filmDialogExit(page);
+
+  expect(frames.filter(stillMoving).length).toBeGreaterThan(0);
+  expect(frames.every((frame) => IDENTITY.includes(frame.transform))).toBe(true);
+  expect(frames.at(-1)?.display).toBe("none");
 });
 
 test("the dialog is reachable and dismissable by keyboard alone", async ({

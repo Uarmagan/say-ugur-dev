@@ -36,7 +36,7 @@ On the first screen:
 
 Inside the pronunciation dialog:
 
-- A header gives the fixed spelling: sounds like **“oo-er.”**
+- A header gives the fixed spelling with a known word as anchor: sounds like **“oo-er,”** like **“Uber”** without the B.
 - One row per part of the name, and every row explains rather than plays:
   - **U** — slow “oo,” held long.
   - **Ğ** — no sound of its own. It just stretches the u.
