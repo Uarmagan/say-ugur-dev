@@ -1,4 +1,4 @@
-import type { ClipId } from "./clips";
+import { CLIP_MANIFEST, type ClipId } from "./clips";
 
 export interface PlayerState {
   playing: ClipId | null;
@@ -12,22 +12,82 @@ export interface PlayerState {
 //   while playing. The sync experiment polls getCurrentTime() in its own
 //   rAF loop instead of subscribing to it.
 
-const IDLE_STATE: PlayerState = { playing: null };
+let state: PlayerState = { playing: null };
+const listeners = new Set<() => void>();
+const elements = new Map<ClipId, HTMLAudioElement>();
+let current: HTMLAudioElement | null = null;
+let preloaded = false;
+// Guards stale async callbacks (rejected play() promises, queued "ended"
+// events) against clearing a playback they no longer own.
+let playToken = 0;
 
-export function preload(): void {}
+function setPlaying(playing: ClipId | null): void {
+  if (state.playing === playing) return;
+  state = { playing };
+  for (const listener of listeners) listener();
+}
 
-export function play(_clipId: ClipId): void {}
+function elementFor(clipId: ClipId): HTMLAudioElement {
+  let element = elements.get(clipId);
+  if (!element) {
+    const created = new Audio(CLIP_MANIFEST[clipId].src);
+    created.preload = "auto";
+    created.addEventListener("ended", () => {
+      // created.ended is false again if the clip was already restarted.
+      if (state.playing === clipId && created.ended) setPlaying(null);
+    });
+    elements.set(clipId, created);
+    element = created;
+  }
+  return element;
+}
 
-export function stop(): void {}
+export function preload(): void {
+  // Once only: load() aborts in-flight playback, and callers hook this to
+  // every first-interaction event they can find.
+  if (preloaded) return;
+  preloaded = true;
+  for (const clipId of Object.keys(CLIP_MANIFEST) as ClipId[]) {
+    elementFor(clipId).load();
+  }
+}
 
-export function subscribe(_onChange: () => void): () => void {
-  return () => {};
+export function play(clipId: ClipId): void {
+  const token = ++playToken;
+  const element = elementFor(clipId);
+  if (current && current !== element) {
+    current.pause();
+    current.currentTime = 0;
+  }
+  current = element;
+  element.currentTime = 0;
+  void element.play().catch(() => {
+    // Autoplay refusal or a load failure: don't claim to be playing.
+    if (playToken === token && state.playing === clipId) setPlaying(null);
+  });
+  setPlaying(clipId);
+}
+
+export function stop(): void {
+  playToken++;
+  if (current) {
+    current.pause();
+    current.currentTime = 0;
+  }
+  setPlaying(null);
+}
+
+export function subscribe(onChange: () => void): () => void {
+  listeners.add(onChange);
+  return () => {
+    listeners.delete(onChange);
+  };
 }
 
 export function getState(): PlayerState {
-  return IDLE_STATE;
+  return state;
 }
 
 export function getCurrentTime(): number {
-  return 0;
+  return current?.currentTime ?? 0;
 }

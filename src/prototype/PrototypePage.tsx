@@ -2,13 +2,16 @@
 // switchable via ?variant= on the / route (a=Quiet, b=Glow, c=Ledger).
 // Ticket: .scratch/build-v1/issues/03-visual-prototype.md. Delete after the
 // reaction is recorded; the winner gets rebuilt properly in build-page.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { MODE_CLIP, type Mode } from "../audio/clips";
+import * as player from "../audio/player";
+import { usePlayerState } from "../audio/usePlayerState";
 import { VariantA } from "./VariantA";
 import { VariantB } from "./VariantB";
 import { VariantC } from "./VariantC";
 import { VariantD } from "./VariantD";
 
-export type ProtoMode = "english" | "turkish";
+export type ProtoMode = Mode;
 export type ProtoControl = "hero" | "u" | "ur" | "native";
 
 export interface ProtoPlayback {
@@ -19,35 +22,30 @@ export interface ProtoPlayback {
   stop: () => void;
 }
 
-const CLIP_SRC: Record<ProtoMode, string> = {
-  english: "/audio/ugur-english.mp3",
-  turkish: "/audio/ugur-turkish.mp3",
-};
-
 function useProtoPlayback(): ProtoPlayback {
   const [mode, setMode] = useState<ProtoMode>("english");
-  const [active, setActive] = useState<ProtoControl | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  const stop = () => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-    setActive(null);
-  };
+  const [lastControl, setLastControl] = useState<ProtoControl | null>(null);
+  const { playing } = usePlayerState();
 
   const start = (control: ProtoControl) => {
-    stop();
     // Phasing fallback: no segment clips yet, so u/ur play the full guide.
-    const clipMode =
-      control === "hero" ? mode : control === "native" ? "turkish" : "english";
-    const audio = new Audio(CLIP_SRC[clipMode]);
-    audio.onended = () => setActive(null);
-    void audio.play();
-    audioRef.current = audio;
-    setActive(control);
+    const clip =
+      control === "hero"
+        ? MODE_CLIP[mode]
+        : control === "native"
+          ? "ugur-turkish"
+          : "ugur-english";
+    setLastControl(control);
+    player.play(clip);
   };
 
-  return { mode, setMode, active, start, stop };
+  return {
+    mode,
+    setMode,
+    active: playing !== null ? lastControl : null,
+    start,
+    stop: player.stop,
+  };
 }
 
 const VARIANTS = [
@@ -88,7 +86,13 @@ export function PrototypePage() {
 
   return (
     <>
-      <variant.Component {...playback} />
+      <div
+        className="contents"
+        onPointerDown={player.preload}
+        onFocus={player.preload}
+      >
+        <variant.Component {...playback} />
+      </div>
       <div className="fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#f3f1ec] px-4 py-2 text-sm text-[#1a1a19] shadow-lg">
         <button type="button" onClick={() => cycle(-1)} aria-label="Previous variant">
           ←
