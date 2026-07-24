@@ -22,7 +22,7 @@ Vite + React 19 + TypeScript + Tailwind v4. No backend, no state libraries, no t
 
 The core design is a framework-free audio module that React observes:
 
-- `src/audio/player.ts` owns the `HTMLAudioElement`s and enforces one-clip-at-a-time. It exposes `preload()`, `play(clipId)`, `stop()`, plus a `useSyncExternalStore` contract: `subscribe(onChange)` and `getState()` returning `{ playing: ClipId | null }`. `getState` must be reference-stable between changes. `currentTime` is deliberately excluded from reactive state (it changes every frame); the `?sync=1` experiment polls `getCurrentTime()` in its own rAF loop.
+- `src/audio/player.ts` owns the `HTMLAudioElement`s and enforces one-clip-at-a-time. It exposes `preload()`, `play(clipId)`, `stop()`, plus a `useSyncExternalStore` contract: `subscribe(onChange)` and `getState()` returning `{ playing: ClipId | null }`. `getState` must be reference-stable between changes. `currentTime` is deliberately excluded from reactive state (it changes every frame) — `getCurrentTime()` reads it outside the store, and only the tests call it.
 - `src/audio/clips.ts` is the clip manifest. Segment clips (`oo-slow`, `er-quick`) are deferred — when absent from the manifest, the U/UR controls fall back to the full English clip.
 - Components (`NameHero`, `NativeControl`, `PronunciationDialog`) derive all state from the player through the `usePlayerState` hook — never duplicate playback state in component state.
 

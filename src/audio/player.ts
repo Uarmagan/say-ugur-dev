@@ -9,8 +9,8 @@ export interface PlayerState {
 // - getState must return the same reference until state actually changes,
 //   or React re-renders in a loop.
 // - currentTime is deliberately not in PlayerState: it changes every frame
-//   while playing. The sync experiment polls getCurrentTime() in its own
-//   rAF loop instead of subscribing to it.
+//   while playing. getCurrentTime() reads it outside the store, which is how
+//   the tests prove a clip is genuinely running.
 
 let state: PlayerState = { playing: null };
 const listeners = new Set<() => void>();

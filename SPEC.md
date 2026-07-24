@@ -4,7 +4,7 @@ Companion to [PRD.md](PRD.md). The PRD says what the site does. This spec says h
 
 ## Stack
 
-- **Vite + React + TypeScript.** The page is one screen, but its state (which clip plays, dialog open, sync experiment) is easier to hold in React than in hand-rolled DOM code. React also keeps the door open for the "your turn" coach later.
+- **Vite + React + TypeScript.** The page is one screen, but its state (which clip plays, dialog open, which row started a clip) is easier to hold in React than in hand-rolled DOM code. React also keeps the door open for the "your turn" coach later.
 - **Tailwind CSS v4** via the Vite plugin. One stylesheet, `src/styles.css`, holds the `@import "tailwindcss"` line and the `@theme` block with the palette and type scale as tokens. Everything else is utility classes in the components. The stylesheet also holds the one block Tailwind has no variant for: the dialog's `@starting-style` entrance and its `::backdrop`.
 - **Cloudflare Workers static assets** for hosting. An assets-only Worker, no server code. The domains already sit on Cloudflare.
 - **No backend, no database, no analytics beyond Cloudflare's cookie-free Web Analytics** (optional, off by default).
@@ -67,7 +67,7 @@ Rules:
 
 - One clip at a time. Starting a clip pauses and rewinds any other.
 - The module exposes `preload()`, `play(clipId)`, `stop()`, plus the `useSyncExternalStore` pair: `subscribe(onChange)` (zero-arg notifier, returns unsubscribe) and `getState()` returning `{ playing: ClipId | null }`. `getState` must return a reference-stable value between changes.
-- `currentTime` stays out of the reactive state on purpose — it changes every frame and would re-render subscribers at 60fps. The sync experiment reads `getCurrentTime()` inside its own rAF loop.
+- `currentTime` stays out of the reactive state on purpose — it changes every frame and would re-render subscribers at 60fps. `getCurrentTime()` reads it outside the store. Nothing in the page calls it now that the sync experiment is cut, but the tests do: it is the only way to prove a clip is genuinely running.
 - React consumes the pair through `src/audio/usePlayerState.ts`, one small `useSyncExternalStore` hook. Component state is derived from the player, never duplicated — no `useEffect` bookkeeping.
 
 Contract details settled while building it:
@@ -75,7 +75,7 @@ Contract details settled while building it:
 - `play()` on the clip already playing restarts it from 0 and sends no notification, because the state did not change.
 - `preload()` runs once and does nothing after that. `load()` aborts playback in flight, and callers hook `preload()` to every first-interaction event they can find.
 - A rejected `play()` — autoplay refusal, load failure — clears the playing state. A generation token stops a stale rejection or a queued `ended` event from clearing a newer playback.
-- After a clip ends on its own, `getCurrentTime()` reports its duration until the next `play()` or `stop()`. The sync experiment only reads it while a clip plays.
+- After a clip ends on its own, `getCurrentTime()` reports its duration until the next `play()` or `stop()`.
 
 ## Design tokens
 
@@ -104,10 +104,6 @@ One press easing is shared by every pressable control: `scale(0.98)` over 160 ms
 - **Phasing fallback** (per PRD): if segment clips are absent from the manifest, U and UR play the full English clip.
 
 The mode toggle is gone. Two controls each own one clip, so nothing holds a "current mode" — `MODE_CLIP` lost its last caller and left the manifest with it. What remains there is `segmentClip()`, which resolves the phasing fallback.
-
-### Sync experiment
-
-Behind `?sync=1`, and now without an obvious surface: the hero is a single word with no per-letter cue, so there is nothing left to warm in sequence. The mechanism, if a treatment is found, stays the same — a hand-measured timestamp map per clip and a `requestAnimationFrame` loop reading `getCurrentTime()`, because `timeupdate` alone is too coarse (~250 ms) — and `prefers-reduced-motion` gets a static state instead of anything moving. Deciding what the experiment touches, or cutting it, is its own ticket.
 
 ## Accessibility
 

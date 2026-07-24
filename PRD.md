@@ -102,10 +102,6 @@ Motion stays small and quick. Every pressable control dips a little on press, an
 
 Nothing on the first screen should suggest that Ğ has its own sound. The Ğ row in the dialog carries that explanation.
 
-### Experiment: playback sync
-
-The original idea was letters warming in sequence as a clip plays. The hero is now one word with no per-letter cue, so the experiment has no surface left on the first screen. Its fate is open: either a treatment turns up that keeps the page still, or it gets cut. Anything built goes behind a flag, and reduced-motion visitors get a static state. Cutting this experiment costs nothing.
-
 ## Accessibility and privacy
 
 - Support reduced-motion settings.
@@ -132,6 +128,7 @@ The first release does not include:
 - A copy-to-clipboard button for “Uğur” (people type the English “Ugur”)
 - Revealing the meaning line as a reward after playback (it stays plain secondary text at the foot of the dialog)
 - A visitor counter (needs a backend)
+- Letters lighting in time with playback. This was an experiment worth trying, and the Still design ended it: the name is one word, so there is nothing to light in sequence without splitting it back apart.
 
 ## Future idea
 

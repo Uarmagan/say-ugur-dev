@@ -18,7 +18,6 @@ Terms this project uses, as PRD.md and SPEC.md define them. Use these words in i
 - **Player** — the framework-free module in `src/audio/player.ts` that owns playback. React observes it through `usePlayerState`, never mirrors it.
 - **Manifest** — the clip list in `src/audio/clips.ts`.
 - **Phasing fallback** — while `oo-slow` and `er-quick` are absent from the manifest, U and UR play the full English clip.
-- **Sync experiment** — the `?sync=1` flag that warms parts of the name in time with playback via a rAF loop. It has no surface in the current design, so it ships only if a still-feeling treatment turns up.
 - **Take** — one raw TTS candidate in `scripts/takes/`, gitignored. Picked by ear, then post-processed into a clip.
 
 ## Retired terms
@@ -29,6 +28,7 @@ The "Still" design dropped these. They appear in older issues and in `MODE_CLIP`
 - **Sound breakdown** — the on-page control group. Its content became the dialog rows.
 - **Held-vowel cue** — the visual stretching the "oo" from U through Ğ. The hero carries no cue at all now.
 - **Ğ tooltip** — replaced by the Ğ row.
+- **Sync experiment** — the `?sync=1` flag that would have warmed letters in time with playback. Cut: the name is one word, so there is nothing to warm.
 
 ## Fixed spellings
 
