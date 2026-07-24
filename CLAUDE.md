@@ -30,7 +30,7 @@ Audio clips are committed static files in `public/audio/` (generated offline wit
 
 ## Constraints that shape code here
 
-- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, `prefers-reduced-motion` is honored, nothing is hover-only. Two recorded exceptions, both in SPEC's Accessibility section: the native flag-and-speaker control carries no visible label, and the first screen shows playing state by color plus an `sr-only` announcement rather than visible text.
+- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, `prefers-reduced-motion` is honored, nothing is hover-only. Three recorded exceptions, all in SPEC's Accessibility section: the native flag-and-speaker control and the dialog's × carry no visible label, and the first screen shows playing state by color plus an `sr-only` announcement rather than visible text.
 - None of the U/Ğ/UR rows is a control. They explain the parts of the name in text. Only the name and the native control play anything.
 - Performance budget: under 150 KB first paint excluding audio, audio preloads only after first user interaction.
 - Styling: Tailwind utilities in components, design tokens in the `@theme` block in `src/styles.css`, stateful styles via `data-` attributes with `data-[...]` variants. Shared behavior that needs a media-query carve-out goes in the stylesheet as a class — `.press` is the one.

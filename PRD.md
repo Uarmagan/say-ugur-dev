@@ -36,13 +36,13 @@ On the first screen:
 
 Inside the pronunciation dialog:
 
-- A header gives the fixed spelling with a known word as anchor: sounds like **“oo-er,”** like **“Uber”** without the B.
+- A header gives the fixed spelling with a known word as anchor: sounds like **“oo-er,”** like **“Uber”** without the **b**. The guide, the anchor word, and the dropped letter all carry the bright text color, the words joining them stay muted.
 - One row per part of the name, and every row explains rather than plays:
   - **U** — slow “oo,” held long.
   - **Ğ** — no sound of its own. It just stretches the u.
   - **UR** — quick “er.”
 - The meaning line sits at the foot.
-- Escape and a click outside close the dialog.
+- Escape and a click outside close the dialog, and so does a quiet **×** at the top right. Without it the panel holds nothing to press at all, and a phone has no Escape key.
 
 The rows play nothing on purpose. The slow “oo” and quick “er” clips are deferred, so a row offering to play them could only play the whole word instead — a promise it cannot keep. The name is the thing that plays.
 
@@ -109,7 +109,7 @@ Nothing on the first screen should suggest that Ğ has its own sound. The Ğ row
 - Support reduced-motion settings.
 - Do not rely on motion alone. Color is the only visible playing signal on the first screen, a trade made to keep the page quiet — screen readers get the state announced.
 - Provide text for every audio clip.
-- Every control carries a name a screen reader can read. One control, the native flag-and-speaker button, shows no text until it plays — it is the single icon-only control on the page and its label is spoken, not printed.
+- Every control carries a name a screen reader can read. Two show no text and have their label spoken rather than printed: the native flag-and-speaker button on the first screen, and the × that closes the dialog.
 - Use clear focus states.
 - Support keyboard use with Enter and Space.
 - Do not make any feature depend on hover.

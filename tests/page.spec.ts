@@ -143,8 +143,10 @@ test("the dialog holds the fixed spelling, three rows, and the meaning line", as
   await expect(dialog.getByText("UR", { exact: true })).toBeVisible();
   await expect(dialog.getByText(MEANING)).toBeVisible();
 
-  // The rows explain, they never play. No control in here at all.
-  await expect(dialog.getByRole("button")).toHaveCount(0);
+  // The rows explain, they never play. Closing is the only thing in here that
+  // is pressable.
+  await expect(dialog.getByRole("button")).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: "close" })).toBeVisible();
 });
 
 test("clicking a dialog row starts nothing", async ({ page }) => {

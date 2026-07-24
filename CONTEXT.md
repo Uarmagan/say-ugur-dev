@@ -10,7 +10,7 @@ Terms this project uses, as PRD.md and SPEC.md define them. Use these words in i
 - **Hero** — the large **Uğur**, one button, plays the English guide. Not a group of letter buttons.
 - **Native control** — the small flag-and-speaker button beside the pronunciation line. Plays the native Turkish clip. Not a "toggle" — it switches nothing.
 - **Pronunciation line** — the quiet "see the pronunciation" text under the name. Opens the dialog, plays nothing.
-- **Pronunciation dialog** — the modal behind that line: the "oo-er" header, the three rows, the meaning line at the foot. Not a "tooltip", not a "popover".
+- **Pronunciation dialog** — the modal behind that line: the "oo-er" header, the three rows, the meaning line at the foot, and a muted **×** at the top right, its only control. Not a "tooltip", not a "popover".
 - **Segment** — one part of the name: **U**, **Ğ**, **UR**. Segments live as rows in the dialog, not as controls. No segment plays a sound while `oo-slow` and `er-quick` stay deferred.
 - **Ğ row** — the dialog row reading "no sound of its own — it just stretches the u". The only place the page explains Ğ. Ğ plays no sound, ever.
 - **Meaning line** — "Uğur is a Turkish name associated with good luck or a favorable omen." Sits at the foot of the dialog as plain secondary text, never as a reward for playing.

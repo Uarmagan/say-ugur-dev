@@ -8,7 +8,7 @@ const FOCUS =
 // keep. The name is the play control.
 const ROWS = [
   { segment: "U", note: "slow “oo”, held long" },
-  { segment: "Ğ", note: "no sound of its own — it just stretches the u" },
+  { segment: "Ğ", note: "no sound of its own: it just stretches the u" },
   { segment: "UR", note: "quick “er”" },
 ];
 
@@ -42,17 +42,49 @@ export function PronunciationDialog() {
         }}
       >
         <div className="p-7">
-          <p className="pb-4 text-sm text-muted">
-            sounds like <span className="text-text">“oo-er”</span>, like
-            “Uber” without the B
-          </p>
+          <div className="flex items-baseline justify-between gap-5 pb-4">
+            <p className="text-sm text-balance text-muted">
+              sounds like <span className="text-text">“oo-er”</span>, like{" "}
+              <span className="text-text">“Uber”</span> without the{" "}
+              <span className="text-text">b</span>
+            </p>
+
+            {/* The panel holds nothing else to press, so without this there is
+                nothing to tab to and nothing that looks like a way out. Escape
+                covers a keyboard and says nothing to a thumb. */}
+            <button
+              type="button"
+              aria-label="Close"
+              className={`press tap ${FOCUS} shrink-0 rounded-sm text-muted [--press-scale:0.9] hover:text-text`}
+              onClick={() => dialog.current?.close()}
+            >
+              {/* Drawn rather than a × glyph: the character's weight and
+                  centring move with the typeface, and this matches the stroke
+                  of the speaker on the first screen. */}
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                className="size-[15px]"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
 
           {ROWS.map(({ segment, note }) => (
             <div key={segment} className="flex w-full flex-col gap-1 py-3">
               <span className="font-hero text-xl font-semibold">
                 {segment}
               </span>
-              <span className="text-sm text-muted">{note}</span>
+              {/* A note that drops its last word onto its own line reads as a
+                  fourth segment, in a panel built out of single letters on
+                  their own lines. */}
+              <span className="text-sm text-pretty text-muted">{note}</span>
             </div>
           ))}
 

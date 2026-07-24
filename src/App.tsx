@@ -32,7 +32,7 @@ export function App() {
         {playing ? STATUS[playing] : ""}
       </p>
 
-      <div className="mt-12 flex items-center gap-4 text-sm text-muted md:mt-16">
+      <div className="mt-10 flex items-center gap-4 text-sm text-muted md:mt-11">
         <PronunciationDialog />
         <span aria-hidden className="text-rule">
           ·
