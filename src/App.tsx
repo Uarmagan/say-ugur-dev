@@ -14,6 +14,11 @@ export function App() {
 
   return (
     <main
+      // A pointer crossing the page is the earliest interaction there is, and
+      // the walk to the name costs hundreds of ms we would otherwise spend
+      // fetching after the click. preload() returns on a boolean after the
+      // first call, so the repeats are free.
+      onPointerMove={preload}
       onPointerDown={preload}
       onFocus={preload}
       className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-text"
@@ -26,7 +31,7 @@ export function App() {
         {playing ? STATUS[playing] : ""}
       </p>
 
-      <div className="mt-9 flex items-center gap-4 text-sm text-muted">
+      <div className="mt-12 flex items-center gap-4 text-sm text-muted md:mt-16">
         <PronunciationDialog />
         <span aria-hidden className="text-rule">
           ·

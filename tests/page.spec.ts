@@ -6,13 +6,15 @@ import { expect, test, type Page } from "@playwright/test";
 const MEANING =
   "Uğur is a Turkish name associated with good luck or a favorable omen.";
 
+// Names follow CONTEXT.md's glossary: hero, native control, pronunciation
+// line, playing state.
 const hero = (page: Page) =>
   page.getByRole("button", { name: "Play the English guide to Uğur" });
-const native = (page: Page) =>
+const nativeControl = (page: Page) =>
   page.getByRole("button", { name: "Hear it natively, in Turkish" });
-const trigger = (page: Page) =>
+const pronunciationLine = (page: Page) =>
   page.getByRole("button", { name: "see the pronunciation" });
-const status = (page: Page) => page.getByRole("status");
+const playingState = (page: Page) => page.getByRole("status");
 
 test("the first screen holds the name, one line, and the native control", async ({
   page,
@@ -21,9 +23,9 @@ test("the first screen holds the name, one line, and the native control", async 
 
   expect(response?.ok()).toBe(true);
   await expect(page.getByRole("heading", { name: "Uğur" })).toBeVisible();
-  await expect(trigger(page)).toBeVisible();
-  await expect(native(page)).toBeVisible();
-  await expect(status(page)).toHaveText("");
+  await expect(pronunciationLine(page)).toBeVisible();
+  await expect(nativeControl(page)).toBeVisible();
+  await expect(playingState(page)).toHaveText("");
   await expect(page.getByText(MEANING)).toBeHidden();
 });
 
@@ -32,18 +34,18 @@ test("the name plays the guide until the clip ends", async ({ page }) => {
 
   await hero(page).click();
 
-  await expect(status(page)).toHaveText("playing the guide…");
+  await expect(playingState(page)).toHaveText("playing the guide…");
   await expect(hero(page)).toHaveAttribute("aria-pressed", "true");
-  await expect(status(page)).toHaveText("", { timeout: 10_000 });
+  await expect(playingState(page)).toHaveText("", { timeout: 10_000 });
 });
 
 test("the native control plays the Turkish clip", async ({ page }) => {
   await page.goto("/");
 
-  await native(page).click();
+  await nativeControl(page).click();
 
-  await expect(status(page)).toHaveText("playing in Turkish…");
-  await expect(native(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(playingState(page)).toHaveText("playing in Turkish…");
+  await expect(nativeControl(page)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("starting the Turkish clip takes over from the guide", async ({
@@ -52,10 +54,10 @@ test("starting the Turkish clip takes over from the guide", async ({
   await page.goto("/");
 
   await hero(page).click();
-  await expect(status(page)).toHaveText("playing the guide…");
-  await native(page).click();
+  await expect(playingState(page)).toHaveText("playing the guide…");
+  await nativeControl(page).click();
 
-  await expect(status(page)).toHaveText("playing in Turkish…");
+  await expect(playingState(page)).toHaveText("playing in Turkish…");
   await expect(hero(page)).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -63,10 +65,10 @@ test("clicking the name again stops it", async ({ page }) => {
   await page.goto("/");
 
   await hero(page).click();
-  await expect(status(page)).toHaveText("playing the guide…");
+  await expect(playingState(page)).toHaveText("playing the guide…");
   await hero(page).click();
 
-  await expect(status(page)).toHaveText("");
+  await expect(playingState(page)).toHaveText("");
 });
 
 test("the dialog opens with the keyboard and Escape gives focus back", async ({
@@ -74,7 +76,7 @@ test("the dialog opens with the keyboard and Escape gives focus back", async ({
 }) => {
   await page.goto("/");
 
-  await trigger(page).focus();
+  await pronunciationLine(page).focus();
   await page.keyboard.press("Enter");
 
   const dialog = page.getByRole("dialog", { name: "How to say Uğur" });
@@ -83,14 +85,14 @@ test("the dialog opens with the keyboard and Escape gives focus back", async ({
   await page.keyboard.press("Escape");
 
   await expect(dialog).toBeHidden();
-  await expect(trigger(page)).toBeFocused();
+  await expect(pronunciationLine(page)).toBeFocused();
 });
 
 test("the dialog holds the fixed spelling, three rows, and the meaning line", async ({
   page,
 }) => {
   await page.goto("/");
-  await trigger(page).click();
+  await pronunciationLine(page).click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("“oo-er”")).toBeVisible();
@@ -99,35 +101,54 @@ test("the dialog holds the fixed spelling, three rows, and the meaning line", as
   await expect(dialog.getByText("UR", { exact: true })).toBeVisible();
   await expect(dialog.getByText(MEANING)).toBeVisible();
 
-  // Only U and UR are controls. Ğ plays nothing, so it is not a button.
-  await expect(dialog.getByRole("button")).toHaveCount(2);
+  // The rows explain, they never play. No control in here at all.
+  await expect(dialog.getByRole("button")).toHaveCount(0);
 });
 
-test("U plays from the dialog and only its own row says so", async ({
+test("clicking a dialog row starts nothing", async ({ page }) => {
+  await page.goto("/");
+  await pronunciationLine(page).click();
+
+  const dialog = page.getByRole("dialog");
+  for (const segment of ["U", "Ğ", "UR"]) {
+    await dialog.getByText(segment, { exact: true }).click();
+  }
+
+  await expect(playingState(page)).toHaveText("");
+  await expect(dialog).toBeVisible();
+});
+
+test("a backdrop click closes the dialog and gives focus back", async ({
   page,
 }) => {
   await page.goto("/");
-  await trigger(page).click();
+  await pronunciationLine(page).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button").first().click();
+  await page.mouse.click(20, 20);
 
-  await expect(dialog.getByRole("button").first()).toContainText("playing…");
-  await expect(dialog.getByRole("button").last()).not.toContainText("playing…");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(pronunciationLine(page)).toBeFocused();
 });
 
-test("a clip already playing does not light up a dialog row", async ({
+test("the dialog is reachable and dismissable by keyboard alone", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.locator("body").click({ position: { x: 5, y: 5 } });
 
-  await hero(page).click();
-  await trigger(page).click();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(pronunciationLine(page)).toBeFocused();
+  await page.keyboard.press("Space");
 
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("button").first()).not.toContainText(
-    "playing…",
-  );
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("UR", { exact: true })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(pronunciationLine(page)).toBeFocused();
 });
 
 test("tab reaches every control on the first screen", async ({ page }) => {
@@ -137,9 +158,38 @@ test("tab reaches every control on the first screen", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(hero(page)).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(trigger(page)).toBeFocused();
+  await expect(pronunciationLine(page)).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(native(page)).toBeFocused();
+  await expect(nativeControl(page)).toBeFocused();
+});
+
+async function transformWhilePressed(page: Page) {
+  const box = (await hero(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250); // let the 160ms transition settle
+  const transform = await hero(page).evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await page.mouse.up();
+  return transform;
+}
+
+test("pressing a control dips it", async ({ page }) => {
+  await page.goto("/");
+
+  expect(await transformWhilePressed(page)).toBe(
+    "matrix(0.98, 0, 0, 0.98, 0, 0)",
+  );
+});
+
+test("pressing a control does not dip it under reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  expect(await transformWhilePressed(page)).toBe("none");
 });
 
 test("both clips are served", async ({ request }) => {

@@ -11,7 +11,7 @@ export function NameHero() {
         type="button"
         aria-label="Play the English guide to Uğur"
         aria-pressed={active}
-        className="ease-press cursor-pointer transition-transform duration-[160ms] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent active:scale-[0.98]"
+        className="press hover:text-white focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-accent"
         onClick={() => (active ? stop() : play("ugur-english"))}
       >
         Uğur

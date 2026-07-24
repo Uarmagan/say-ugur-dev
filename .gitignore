@@ -6,4 +6,5 @@ scripts/takes/
 .wrangler/
 playwright-report/
 test-results/
+.playwright-cli/
 .claude/worktrees/

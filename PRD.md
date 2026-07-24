@@ -37,18 +37,20 @@ On the first screen:
 Inside the pronunciation dialog:
 
 - A header gives the fixed spelling: sounds like **“oo-er.”**
-- One row per part of the name:
-  - **U** plays the slow “oo.”
-  - **Ğ** plays nothing, ever. Its row reads: “no sound of its own — it just stretches the u.”
-  - **UR** plays the quick “er.”
+- One row per part of the name, and every row explains rather than plays:
+  - **U** — slow “oo,” held long.
+  - **Ğ** — no sound of its own. It just stretches the u.
+  - **UR** — quick “er.”
 - The meaning line sits at the foot.
 - Escape and a click outside close the dialog.
+
+The rows play nothing on purpose. The slow “oo” and quick “er” clips are deferred, so a row offering to play them could only play the whole word instead — a promise it cannot keep. The name is the thing that plays.
 
 Everywhere:
 
 - Desktop supports hover and click. Phones support tap.
 - Keyboard users can reach and play every audio control, and can open and close the dialog.
-- Playback has an active state that adds no noise. The first screen carries no “playing…” text — it read as clutter on a page this bare — so the state is announced to screen readers and shown by color on the native control. The dialog rows, which already carry text, say “playing…” inline.
+- Playback has an active state that adds no noise. The page carries no “playing…” text — it read as clutter on a page this bare — so the native control shows color and a screen reader hears the state announced.
 
 ## Audio and content
 
@@ -84,7 +86,7 @@ The display text stays **“oo-er”** everywhere on the page, whatever spelling
 
 ### Phasing
 
-The first release ships with only the two full clips. Until the slow “oo” and quick “er” clips exist, the U and UR controls play the full English guide.
+The first release ships with only the two full clips. Until the slow “oo” and quick “er” clips exist, the dialog names those sounds in text and plays neither. Recording them is what turns the U and UR rows into controls.
 
 ## Visual direction
 
@@ -144,7 +146,7 @@ It should avoid harsh scores and should not store recordings.
 - [ ] The English guide appears exactly as **“oo-er”** in the dialog header.
 - [ ] The name plays the English guide. The flag-and-speaker control plays the native Turkish clip.
 - [ ] “See the pronunciation” opens the dialog by click, tap, and keyboard. Escape and an outside click close it.
-- [ ] In the dialog, U and UR play, Ğ plays nothing, and a screen reader reads all three rows.
+- [ ] The dialog names all three parts in text, plays nothing, and a screen reader reads every row.
 - [ ] Clips sit close in loudness. No clip startles at normal volume.
 - [ ] Full-name, tap, hover, and keyboard actions work.
 - [ ] Reduced-motion mode works.

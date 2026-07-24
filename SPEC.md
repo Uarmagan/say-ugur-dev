@@ -4,7 +4,7 @@ Companion to [PRD.md](PRD.md). The PRD says what the site does. This spec says h
 
 ## Stack
 
-- **Vite + React + TypeScript.** The page is one screen, but its state (which clip plays, dialog open, which row started a clip) is easier to hold in React than in hand-rolled DOM code. React also keeps the door open for the "your turn" coach later.
+- **Vite + React + TypeScript.** The page is one screen, but its state (which clip plays, dialog open) is easier to hold in React than in hand-rolled DOM code. React also keeps the door open for the "your turn" coach later.
 - **Tailwind CSS v4** via the Vite plugin. One stylesheet, `src/styles.css`, holds the `@import "tailwindcss"` line and the `@theme` block with the palette and type scale as tokens. Everything else is utility classes in the components. The stylesheet also holds the one block Tailwind has no variant for: the dialog's `@starting-style` entrance and its `::backdrop`.
 - **Cloudflare Workers static assets** for hosting. An assets-only Worker, no server code. The domains already sit on Cloudflare.
 - **No backend, no database, no analytics beyond Cloudflare's cookie-free Web Analytics** (optional, off by default).
@@ -61,7 +61,9 @@ The script needs `GEMINI_API_KEY` from the environment. The key never appears in
 
 ## Playback
 
-`src/audio/player.ts` owns one `HTMLAudioElement` per clip in the manifest — two today, four when the segment clips land — created and preloaded on first user interaction with the page (pointer-down or focus). Total audio is under ~100 KB, so full preload is fine.
+`src/audio/player.ts` owns one `HTMLAudioElement` per clip in the manifest — two today, four when the segment clips land — created and preloaded on first user interaction with the page. Total audio is under ~100 KB, so full preload is fine.
+
+`App` hooks `preload()` to pointer-move, pointer-down, and focus. Pointer-move is the one that matters: a visitor's cursor crosses the page for hundreds of milliseconds before it reaches the name, and on a page whose product is a sound, that walk is the only free time there is to fetch in. Waiting for the click means the first press answers with silence. `preload()` returns on a boolean after its first call, so the repeats cost nothing, and a visitor who never moves a pointer still downloads no audio.
 
 Rules:
 
@@ -92,26 +94,27 @@ The "Still" palette replaces the warm one in the `@theme` block of `src/styles.c
 
 `--text-display` grows to 7.5rem at the `md` breakpoint for the hero. The hero is Lora Hero 600, everything else the system sans.
 
-One press easing is shared by every pressable control: `scale(0.98)` over 160 ms on `cubic-bezier(0.23, 1, 0.32, 1)`.
+Tracking and leading are bound to the size token, not set on the component: `--text-hero` carries `line-height: 1` and `letter-spacing: -0.025em`, `--text-display` carries `1.05` and `-0.015em`, and `--text-sm` carries `0.005em`. Type wants tighter spacing as it grows and looser as it shrinks, so one fixed value is wrong somewhere. Before this, the hero inherited the body's 1.5 line height — 120 px of name in a 180 px box — and the gap under it was 60 px of accidental leading. The row below now sets that space itself, `mt-12` rising to `mt-16` at `md`.
+
+Press feedback lives in one place: a `.press` class in the stylesheet. The dip goes in over 90 ms and comes out over 260 ms on `cubic-bezier(0.23, 1, 0.32, 1)` — a press should feel caught the moment the finger lands and let go slowly. Depth is a `--press-scale` variable, `0.98` by default: scale is a ratio, so one value moves the 120 px hero by 2 px and an 18 px glyph by a third of that. The two small controls set `0.94`. Under `prefers-reduced-motion` the movement drops and the color transition stays. One class rather than a repeated utility string, so the reduced-motion carve-out cannot be forgotten on a new control.
 
 ## Frontend behavior
 
 - **NameHero** renders `Uğur` as one `<button>`, not three segments. Clicking it plays `ugur-english`, the guide. Clicking it while it plays stops it. The letters carry no underline, no glow, and no per-letter behavior.
-- **NativeControl**: a small `<button>` holding `public/flag-tr.svg` and a speaker glyph, both `aria-hidden`, with `aria-label="Hear it natively, in Turkish"` and `aria-pressed` tracking playback. It plays `ugur-turkish`, and the glyph takes the accent color while it does. This is the page's one icon-only control (see Accessibility).
+- **NativeControl**: a small `<button>` holding `public/flag-tr.svg` and a speaker glyph, both `aria-hidden`, with `aria-label="Hear it natively, in Turkish"` and `aria-pressed` tracking playback. It plays `ugur-turkish`, and a `data-playing` attribute drives the accent color on the glyph through `group-data-[playing]:` variants. This is the page's one icon-only control (see Accessibility).
 - **Status**: a `role="status"` region in `App`, `sr-only`, holding "playing the guide…" or "playing in Turkish…". Screen readers hear which clip started. Nothing is printed on the first screen (see Accessibility).
-- **PronunciationDialog**: the muted, dotted-underline "see the pronunciation" button opens a native `<dialog>` through `showModal()`, called from the element's ref callback so no `useEffect` is needed. It holds a `sounds like "oo-er"` header, a row per part of the name, and the meaning line at the foot behind a hairline. Escape and a click on the backdrop dismiss it — no visible close button, which keeps the panel quiet. Focus moves into the dialog on open, stays trapped inside it, and returns to the trigger on close. It enters with `@starting-style` — opacity plus `scale(0.96)` over 200 ms, opacity only under `prefers-reduced-motion`.
-- **Dialog rows**: U and UR are real `<button>`s that play their clip and append " — playing…" to their own label while active. Ğ is **not** a button — it is a plain row reading "no sound of its own — it just stretches the u", which is where the old Ğ tooltip went.
-- **Phasing fallback** (per PRD): if segment clips are absent from the manifest, U and UR play the full English clip.
+- **PronunciationDialog**: the muted, dotted-underline "see the pronunciation" button opens a native `<dialog>` through `showModal()`, called from the element's ref callback so no `useEffect` is needed. It holds a `sounds like "oo-er"` header, a row per part of the name, and the meaning line at the foot behind a hairline. Escape and a click on the backdrop dismiss it — no visible close button, which keeps the panel quiet. Focus moves into the dialog on open, stays trapped inside it, and returns to the trigger on close. It enters with `@starting-style` — opacity plus `scale(0.96)` over 200 ms, opacity only under `prefers-reduced-motion`. `transform-origin` sits at the panel's bottom centre so it grows up out of the row that opened it rather than out of the middle of nowhere. It has no exit: closing removes it in one frame (see Known gaps).
+- **Dialog rows**: three plain rows, no controls. U reads `slow "oo", held long`, Ğ reads "no sound of its own — it just stretches the u", UR reads `quick "er"`. None of them plays anything. A row labelled `slow "oo"` could only play the full guide while the segment clips stay deferred, and a control that plays the wrong sound is worse than a row that explains. The name is the play control. If `oo-slow` and `er-quick` ever get recorded, the U and UR rows can become buttons then.
 
-The mode toggle is gone. Two controls each own one clip, so nothing holds a "current mode" — `MODE_CLIP` lost its last caller and left the manifest with it. What remains there is `segmentClip()`, which resolves the phasing fallback.
+The mode toggle is gone. Two controls each own one clip, so nothing holds a "current mode" — `MODE_CLIP` lost its last caller and left the manifest with it. `segmentClip()` and the phasing fallback went the same way when the dialog rows stopped playing, so `clips.ts` is now just the manifest and its `ClipId` type.
 
 ## Accessibility
 
-- Every audio control is a real `<button>`. The name, the U row, and the UR row carry visible text labels.
-- The native control is the one exception to "no icon-only controls": the "Still" design asked for a flag and a speaker rather than a labeled toggle. It gets an `aria-label`, `aria-pressed`, a focus ring, and visible "playing…" text the moment it plays. If that trade stops feeling right, give it a short visible label and the exception disappears.
-- Keyboard: natural tab order, Enter and Space work for free on real buttons, `:focus-visible` styles. The dialog takes focus on open, returns it on close, and closes on Escape.
-- Playing state on the first screen is color on the native control plus an `sr-only` `role="status"` announcement. Visible "playing…" text was tried there and cut — on a page holding three things it read as clutter. The trade: a sighted visitor who cannot hear gets color alone on the native control, and nothing on the hero. Two ways out if that stops being acceptable — print the status line, or give the speaker glyph a shape change while playing. Inside the dialog, where rows already carry text, U and UR say "playing…" inline.
-- `prefers-reduced-motion` is honored via Tailwind's `motion-reduce:` variant and the reduced-motion block for the dialog entrance.
+- The page has three controls: the name, the pronunciation line, and the native control. All three are real `<button>`s. The name and the pronunciation line carry visible text.
+- The native control is the one exception to "no icon-only controls": the "Still" design asked for a flag and a speaker rather than a labeled toggle. It gets an `aria-label`, `aria-pressed`, and a focus ring. If that trade stops feeling right, give it a short visible label and the exception disappears.
+- Keyboard: natural tab order, Enter and Space work for free on real buttons, `:focus-visible` styles. The dialog takes focus on open, returns it on close, and closes on Escape. Dismissing by backdrop click calls `close()` rather than unmounting — unmount an open `<dialog>` and the browser never restores focus, which drops it on `<body>`.
+- Playing state is color on the native control plus an `sr-only` `role="status"` announcement. The build produced a visible "playing…" line and the dev cut it — on a page holding three things it read as clutter. The trade: a sighted visitor who cannot hear gets color alone on the native control, and nothing on the hero. Two ways out if that stops being acceptable — print the status line, or give the speaker glyph a shape change while playing.
+- `prefers-reduced-motion` is honored in the stylesheet, on both moving things: the `.press` dip and the dialog entrance.
 - No hover-only features. Hover only ever brightens what click and focus already reach.
 
 ## Fonts
@@ -127,8 +130,12 @@ The hero uses self-hosted Lora WOFF2 files under the renamed family "Lora Hero."
 ## Testing
 
 - Playwright is the only harness. `tests/player.spec.ts` already drives the player contract in a real browser: Vite serves the module, Chromium plays the committed clips.
-- The page suite covers: the page loads, the name plays the guide, the native control plays the Turkish clip, "see the pronunciation" opens the dialog on Enter and closes it on Escape, U and UR play from the dialog, Ğ is not a button, every control is keyboard-reachable, and the clip files return 200.
+- The page suite covers: the page loads, the name plays the guide, the native control plays the Turkish clip, starting one clip takes over from the other, the dialog opens and closes by keyboard alone, a backdrop click closes it and hands focus back, the dialog holds no controls and clicking a row starts nothing, every control is keyboard-reachable, press feedback dips and stops dipping under reduced motion, and the clip files return 200.
 - Clip quality stays a human check (the PRD's Turkish-speaker sign-off). No audio assertions in CI.
+
+## Known gaps
+
+**The dialog has no exit.** It fades and scales in over 200 ms and then disappears in a single frame, so the way out does not retrace the way in. The cause is structural: `PronunciationDialog` renders the `<dialog>` behind `open &&`, and `onClose` fires the same tick `close()` is called, so React removes the element before any transition can run. Fixing it means keeping the element mounted and driving `showModal()`/`close()` from the click handlers, then transitioning `display` and `overlay` with `allow-discrete`. That rewrites the part of the component that got focus restoration right, so it is a deliberate change, not a tidy-up.
 
 ## Out of scope
 

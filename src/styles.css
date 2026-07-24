@@ -26,16 +26,56 @@
 
   --font-hero: "Lora Hero", serif;
 
+  /* Tracking and leading belong to the size, not to the component. Big type
+     reads too loose and too airy at body settings, so it tightens as it grows,
+     small type opens up a touch to stay legible on the dark ground. */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
+  --text-sm--letter-spacing: 0.005em;
   --text-base: 1rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
+  --text-xl--letter-spacing: -0.01em;
   --text-2xl: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
+
   --text-display: 4rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.015em;
+
   --text-hero: 7.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.025em;
 
   --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Press feedback, one definition for every pressable control. Reduced motion
+   drops the movement and keeps the color change.
+
+   The dip goes in fast and comes out slow. A press should feel caught the
+   instant the finger lands, and a release should feel let go.
+
+   Scale is a ratio, so the same 0.98 moves the 120px hero by 2px and an 18px
+   glyph by a third of that — invisible. Small controls override the variable. */
+.press {
+  --press-scale: 0.98;
+  cursor: pointer;
+  transition:
+    transform 260ms var(--ease-press),
+    color 160ms var(--ease-press),
+    opacity 160ms var(--ease-press);
+}
+
+.press:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    transform: none;
+  }
 }
 
 /* The dialog entrance. Neither @starting-style nor ::backdrop has a Tailwind
@@ -43,6 +83,8 @@
 .dialog[open] {
   opacity: 1;
   transform: scale(1);
+  /* Grow up out of the row that opened it, not out of thin air. */
+  transform-origin: 50% 100%;
   transition:
     opacity 200ms var(--ease-press),
     transform 200ms var(--ease-press);

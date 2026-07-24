@@ -11,13 +11,13 @@ Terms this project uses, as PRD.md and SPEC.md define them. Use these words in i
 - **Native control** — the small flag-and-speaker button beside the pronunciation line. Plays the native Turkish clip. Not a "toggle" — it switches nothing.
 - **Pronunciation line** — the quiet "see the pronunciation" text under the name. Opens the dialog, plays nothing.
 - **Pronunciation dialog** — the modal behind that line: the "oo-er" header, the three rows, the meaning line at the foot. Not a "tooltip", not a "popover".
-- **Segment** — one part of the name: **U**, **Ğ**, **UR**. Segments live as rows in the dialog, not as separate controls in the hero.
-- **Ğ row** — the dialog row reading "no sound of its own — it just stretches the u". The only place the page explains Ğ. Ğ plays no sound, ever, and is not a button.
+- **Segment** — one part of the name: **U**, **Ğ**, **UR**. Segments live as rows in the dialog, not as controls. No segment plays a sound while `oo-slow` and `er-quick` stay deferred.
+- **Ğ row** — the dialog row reading "no sound of its own — it just stretches the u". The only place the page explains Ğ. Ğ plays no sound, ever.
 - **Meaning line** — "Uğur is a Turkish name associated with good luck or a favorable omen." Sits at the foot of the dialog as plain secondary text, never as a reward for playing.
-- **Playing state** — which clip is running. On the first screen it shows as the accent color on the native control and is announced through an `sr-only` status region. In the dialog, the U and UR rows say "playing…" inline.
+- **Playing state** — which clip is running. It shows as the accent color on the native control, driven by `data-playing`, and an `sr-only` status region announces it.
+- **Press** — the `.press` class every pressable control wears: a `scale(0.98)` dip on `:active`, dropped under reduced motion.
 - **Player** — the framework-free module in `src/audio/player.ts` that owns playback. React observes it through `usePlayerState`, never mirrors it.
 - **Manifest** — the clip list in `src/audio/clips.ts`.
-- **Phasing fallback** — while `oo-slow` and `er-quick` are absent from the manifest, U and UR play the full English clip.
 - **Take** — one raw TTS candidate in `scripts/takes/`, gitignored. Picked by ear, then post-processed into a clip.
 
 ## Retired terms
@@ -29,6 +29,7 @@ The "Still" design dropped these. They appear in older issues and in `MODE_CLIP`
 - **Held-vowel cue** — the visual stretching the "oo" from U through Ğ. The hero carries no cue at all now.
 - **Ğ tooltip** — replaced by the Ğ row.
 - **Sync experiment** — the `?sync=1` flag that would have warmed letters in time with playback. Cut: the name is one word, so there is nothing to warm.
+- **Phasing fallback** — U and UR playing the full English guide until the segment clips exist. Cut with the row controls: the rows explain in text instead, so nothing needs a stand-in clip.
 
 ## Fixed spellings
 
