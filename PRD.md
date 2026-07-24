@@ -82,7 +82,7 @@ The first release ships with only the two full clips. Until the slow “oo” an
 - Near-black text
 - One muted Turkish blue or deep green for active playback
 - Large, centered **Uğur**
-- Refined sans serif type
+- Refined serif type
 - Wide spacing and ample empty space
 - Few controls and no decorative clutter
 

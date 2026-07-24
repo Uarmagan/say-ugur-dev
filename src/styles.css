@@ -1,9 +1,27 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Lora Hero";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora-hero-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Lora Hero";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/lora-hero-600.woff2") format("woff2");
+}
+
 @theme {
   --color-background: #f7f3ea;
   --color-text: #181816;
   --color-accent: #587b8a;
+
+  --font-hero: "Lora Hero", serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;

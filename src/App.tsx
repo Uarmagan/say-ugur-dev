@@ -1,3 +1,12 @@
 export function App() {
-  return <main>say.ugur.dev scaffold</main>;
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-text">
+      <div className="text-center">
+        <h1 className="font-hero text-display font-semibold">Uğur</h1>
+        <p className="font-hero mt-5 text-lg font-normal">
+          Uğur is a Turkish name associated with good luck or a favorable omen.
+        </p>
+      </div>
+    </main>
+  );
 }

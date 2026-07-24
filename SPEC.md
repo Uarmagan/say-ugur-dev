@@ -88,7 +88,7 @@ Behind `?sync=1`. A per-clip timestamp map (hand-measured, hardcoded) marks when
 
 ## Fonts
 
-Self-hosted WOFF2, subset to basic Latin plus Turkish letters — the subset must include Ğ/ğ (U+011E, U+011F) or the hero breaks. Verify the chosen face has a good ğ before committing to it. Exact typeface is a design-time decision within the PRD's "refined sans serif" direction.
+The hero uses self-hosted Lora WOFF2 files under the renamed family "Lora Hero." Subset them to basic Latin plus Turkish letters. The subset must include Ğ/ğ (U+011E, U+011F) or the hero breaks.
 
 ## Performance budget
 
