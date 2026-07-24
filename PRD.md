@@ -16,29 +16,39 @@ The page centers on the name **Uğur**.
 
 A visitor can hear the native Turkish pronunciation or use the English-friendly guide **“oo-er.”** The page feels personal and calm, not like a lesson or test.
 
-The English guide is the default. It is the tool visitors leave with. The Turkish clip sits one tap away, labeled “hear it natively.” It is the payoff, not the lesson.
+The English guide is the tool visitors leave with, so the name itself plays it. The Turkish clip sits one tap away behind a small flag-and-speaker control. It is the payoff, not the lesson.
+
+The first screen holds three things and nothing else: the name, one quiet line, and that small native control. Everything explanatory sits one tap away in the pronunciation dialog. Minimal beats instructional.
 
 The page shows one spelling only: **Uğur**. Two ways to hear it, not two names.
 
-Secondary text may say:
+At the foot of the dialog, secondary text says:
 
 > Uğur is a Turkish name associated with good luck or a favorable omen.
 
 ## Core interactions
 
-- The large name is the main play control.
-- Turkish mode plays the full native Turkish clip.
-- English mode plays the full **“oo-er”** guide.
-- A small sound breakdown offers two controls:
+On the first screen:
+
+- The large name is one play control. It plays the full **“oo-er”** guide. The letters are not separate controls and carry no visual cue.
+- A small control marked with the Turkish flag and a speaker plays the full native Turkish clip. Its icon colors while playing and it shows “playing…” beside the icon.
+- A quiet line, **“see the pronunciation,”** opens the pronunciation dialog. It plays nothing.
+
+Inside the pronunciation dialog:
+
+- A header gives the fixed spelling: sounds like **“oo-er.”**
+- One row per part of the name:
   - **U** plays the slow “oo.”
+  - **Ğ** plays nothing, ever. Its row reads: “no sound of its own — it just stretches the u.”
   - **UR** plays the quick “er.”
-- **Ğ** has no isolated sound. A thin visual cue extends the “oo” from U through Ğ.
-- Clicking or tapping **Ğ** plays nothing. A soft tooltip appears instead: “Ğ makes no sound of its own. It just stretches the u.”
-- The cue may appear on hover and during playback.
-- Desktop supports hover and click.
-- Phones support tap.
-- Keyboard users can reach and play every audio control.
-- Playback has a clear active state without adding noise to the page.
+- The meaning line sits at the foot.
+- Escape and a click outside close the dialog.
+
+Everywhere:
+
+- Desktop supports hover and click. Phones support tap.
+- Keyboard users can reach and play every audio control, and can open and close the dialog.
+- Playback has a clear active state — text as well as color — without adding noise to the page.
 
 ## Audio and content
 
@@ -78,25 +88,30 @@ The first release ships with only the two full clips. Until the slow “oo” an
 
 ## Visual direction
 
-- Warm off-white background
-- Near-black text
-- One muted Turkish blue or deep green for active playback
-- Large, centered **Uğur**
-- Refined serif type
+The design language is “Still,” picked from four prototypes. Dark and quiet.
+
+- Dark grey-green ground, off-white text, one step of muted grey for secondary text
+- Hairline rules, nothing heavier
+- One muted blue for active playback
+- Large, centered **Uğur** in a refined serif
 - Wide spacing and ample empty space
 - Few controls and no decorative clutter
+- No glow anywhere
 
-The held-vowel cue should feel soft and clear. It must not distort the spelling or suggest that Ğ has its own sound.
+Motion stays small and quick. Every pressable control dips a little on press, and the dialog fades and scales in over a fifth of a second. Reduced motion drops the scale and keeps the fade.
+
+Nothing on the first screen should suggest that Ğ has its own sound. The Ğ row in the dialog carries that explanation.
 
 ### Experiment: playback sync
 
-Letters may warm up in sequence as a clip plays, with the glow holding from U through Ğ. Build it behind a flag and test it. Ship it only if it keeps the page calm. Reduced-motion visitors get a static cue instead. Cutting this experiment costs nothing.
+The original idea was letters warming in sequence as a clip plays. The hero is now one word with no per-letter cue, so the experiment has no surface left on the first screen. Its fate is open: either a treatment turns up that keeps the page still, or it gets cut. Anything built goes behind a flag, and reduced-motion visitors get a static state. Cutting this experiment costs nothing.
 
 ## Accessibility and privacy
 
 - Support reduced-motion settings.
 - Do not rely on motion or color alone.
 - Provide text for every audio clip.
+- Every control carries a name a screen reader can read. One control, the native flag-and-speaker button, shows no text until it plays — it is the single icon-only control on the page and its label is spoken, not printed.
 - Use clear focus states.
 - Support keyboard use with Enter and Space.
 - Do not make any feature depend on hover.
@@ -115,7 +130,7 @@ The first release does not include:
 - An elaborate personal portfolio
 - Extra history or lore about the name
 - A copy-to-clipboard button for “Uğur” (people type the English “Ugur”)
-- Revealing the meaning line as a reward after playback (it stays plain secondary text)
+- Revealing the meaning line as a reward after playback (it stays plain secondary text at the foot of the dialog)
 - A visitor counter (needs a backend)
 
 ## Future idea
@@ -129,10 +144,10 @@ It should avoid harsh scores and should not store recordings.
 - [ ] `say.ugur.dev` loads the site.
 - [ ] `ugur.dev` opens or redirects to the same site.
 - [ ] Both full clips load and play.
-- [ ] The English guide appears exactly as **“oo-er.”**
-- [ ] Turkish and English modes play the right full clip.
-- [ ] U, Ğ, and UR behave as described.
-- [ ] The Ğ tooltip appears on click and tap, and its text is readable by screen readers.
+- [ ] The English guide appears exactly as **“oo-er”** in the dialog header.
+- [ ] The name plays the English guide. The flag-and-speaker control plays the native Turkish clip.
+- [ ] “See the pronunciation” opens the dialog by click, tap, and keyboard. Escape and an outside click close it.
+- [ ] In the dialog, U and UR play, Ğ plays nothing, and a screen reader reads all three rows.
 - [ ] Clips sit close in loudness. No clip startles at normal volume.
 - [ ] Full-name, tap, hover, and keyboard actions work.
 - [ ] Reduced-motion mode works.

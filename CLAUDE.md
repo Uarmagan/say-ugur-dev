@@ -23,15 +23,15 @@ Vite + React 19 + TypeScript + Tailwind v4. No backend, no state libraries, no t
 The core design is a framework-free audio module that React observes:
 
 - `src/audio/player.ts` owns the `HTMLAudioElement`s and enforces one-clip-at-a-time. It exposes `preload()`, `play(clipId)`, `stop()`, plus a `useSyncExternalStore` contract: `subscribe(onChange)` and `getState()` returning `{ playing: ClipId | null }`. `getState` must be reference-stable between changes. `currentTime` is deliberately excluded from reactive state (it changes every frame); the `?sync=1` experiment polls `getCurrentTime()` in its own rAF loop.
-- `src/audio/clips.ts` is the clip manifest and mode→clip mapping. Segment clips (`oo-slow`, `er-quick`) are deferred — when absent from the manifest, the U/UR controls fall back to the full English clip.
-- Components (`NameHero`, `SoundBreakdown`, `ModeToggle`, `Tooltip`) derive all state from the player through one `useSyncExternalStore` hook — never duplicate playback state in component state.
+- `src/audio/clips.ts` is the clip manifest. Segment clips (`oo-slow`, `er-quick`) are deferred — when absent from the manifest, the U/UR controls fall back to the full English clip.
+- Components (`NameHero`, `NativeControl`, `PronunciationDialog`) derive all state from the player through the `usePlayerState` hook — never duplicate playback state in component state.
 
 Audio clips are committed static files in `public/audio/` (generated offline with Gemini TTS, see SPEC's audio pipeline). Never generate audio at runtime.
 
 ## Constraints that shape code here
 
-- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, Ğ's tooltip uses `aria-describedby` (not `title`), playing state shows via text plus color, `prefers-reduced-motion` is honored, nothing is hover-only.
-- Ğ plays no sound — activating it toggles the explanatory tooltip.
+- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, playing state shows via text plus color, `prefers-reduced-motion` is honored, nothing is hover-only. The native flag-and-speaker control is the one recorded exception to the visible-label rule.
+- Ğ plays no sound and is not a control. Its explanation is a plain row in the pronunciation dialog.
 - Performance budget: under 150 KB first paint excluding audio, audio preloads only after first user interaction.
 - Styling: Tailwind utilities in components, design tokens in the `@theme` block in `src/styles.css`, stateful styles via `data-` attributes with `data-[...]` variants.
 - Fonts must include Ğ/ğ (U+011E/U+011F) in any subset.
