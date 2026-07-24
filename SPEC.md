@@ -5,7 +5,7 @@ Companion to [PRD.md](PRD.md). The PRD says what the site does. This spec says h
 ## Stack
 
 - **Vite + React + TypeScript.** The page is one screen, but its state (which clip plays, dialog open, sync experiment) is easier to hold in React than in hand-rolled DOM code. React also keeps the door open for the "your turn" coach later.
-- **Tailwind CSS v4** via the Vite plugin. One stylesheet, `src/styles.css`, holds the `@import "tailwindcss"` line and the `@theme` block with the palette and type scale as tokens. Everything else is utility classes in the components. The few stateful styles (playing state) use `data-` attributes with Tailwind's `data-[...]` variants, plus a small custom block in the stylesheet where a variant gets awkward — the dialog's `@starting-style` entrance is one of those.
+- **Tailwind CSS v4** via the Vite plugin. One stylesheet, `src/styles.css`, holds the `@import "tailwindcss"` line and the `@theme` block with the palette and type scale as tokens. Everything else is utility classes in the components. The stylesheet also holds the one block Tailwind has no variant for: the dialog's `@starting-style` entrance and its `::backdrop`.
 - **Cloudflare Workers static assets** for hosting. An assets-only Worker, no server code. The domains already sit on Cloudflare.
 - **No backend, no database, no analytics beyond Cloudflare's cookie-free Web Analytics** (optional, off by default).
 
@@ -97,12 +97,13 @@ One press easing is shared by every pressable control: `scale(0.98)` over 160 ms
 ## Frontend behavior
 
 - **NameHero** renders `Uğur` as one `<button>`, not three segments. Clicking it plays `ugur-english`, the guide. Clicking it while it plays stops it. The letters carry no underline, no glow, and no per-letter behavior.
-- **NativeControl**: a small `<button>` holding `public/flag-tr.svg` and a speaker glyph, both `aria-hidden`, with `aria-label="Hear it natively, in Turkish"` and `aria-pressed` tracking playback. It plays `ugur-turkish`. While playing, the glyph takes the accent color **and** the control shows "playing…" — color is never the only signal. This is the page's one icon-only control (see Accessibility).
-- **PronunciationDialog**: the muted, dotted-underline "see the pronunciation" button opens a centered `role="dialog"` with `aria-modal="true"`. It holds a `sounds like "oo-er"` header, a row per part of the name, and the meaning line at the foot behind a hairline. Escape and a click on the backdrop dismiss it — no visible close button, which keeps the panel quiet. Focus moves into the dialog on open, stays trapped inside it, and returns to the trigger on close. It enters with `@starting-style` — opacity plus `scale(0.96)` over 200 ms, opacity only under `prefers-reduced-motion`.
+- **NativeControl**: a small `<button>` holding `public/flag-tr.svg` and a speaker glyph, both `aria-hidden`, with `aria-label="Hear it natively, in Turkish"` and `aria-pressed` tracking playback. It plays `ugur-turkish`, and the glyph takes the accent color while it does. This is the page's one icon-only control (see Accessibility).
+- **Status**: a `role="status"` region in `App`, `sr-only`, holding "playing the guide…" or "playing in Turkish…". Screen readers hear which clip started. Nothing is printed on the first screen (see Accessibility).
+- **PronunciationDialog**: the muted, dotted-underline "see the pronunciation" button opens a native `<dialog>` through `showModal()`, called from the element's ref callback so no `useEffect` is needed. It holds a `sounds like "oo-er"` header, a row per part of the name, and the meaning line at the foot behind a hairline. Escape and a click on the backdrop dismiss it — no visible close button, which keeps the panel quiet. Focus moves into the dialog on open, stays trapped inside it, and returns to the trigger on close. It enters with `@starting-style` — opacity plus `scale(0.96)` over 200 ms, opacity only under `prefers-reduced-motion`.
 - **Dialog rows**: U and UR are real `<button>`s that play their clip and append " — playing…" to their own label while active. Ğ is **not** a button — it is a plain row reading "no sound of its own — it just stretches the u", which is where the old Ğ tooltip went.
 - **Phasing fallback** (per PRD): if segment clips are absent from the manifest, U and UR play the full English clip.
 
-The mode toggle is gone. Two controls each own one clip, so nothing holds a "current mode" — `MODE_CLIP` in the manifest loses its last caller and can go with it.
+The mode toggle is gone. Two controls each own one clip, so nothing holds a "current mode" — `MODE_CLIP` lost its last caller and left the manifest with it. What remains there is `segmentClip()`, which resolves the phasing fallback.
 
 ### Sync experiment
 
@@ -113,7 +114,7 @@ Behind `?sync=1`, and now without an obvious surface: the hero is a single word 
 - Every audio control is a real `<button>`. The name, the U row, and the UR row carry visible text labels.
 - The native control is the one exception to "no icon-only controls": the "Still" design asked for a flag and a speaker rather than a labeled toggle. It gets an `aria-label`, `aria-pressed`, a focus ring, and visible "playing…" text the moment it plays. If that trade stops feeling right, give it a short visible label and the exception disappears.
 - Keyboard: natural tab order, Enter and Space work for free on real buttons, `:focus-visible` styles. The dialog takes focus on open, returns it on close, and closes on Escape.
-- Playing state is shown by color plus a text change ("playing…"), so color is never the only signal. Every playing control needs one, the hero included.
+- Playing state on the first screen is color on the native control plus an `sr-only` `role="status"` announcement. Visible "playing…" text was tried there and cut — on a page holding three things it read as clutter. The trade: a sighted visitor who cannot hear gets color alone on the native control, and nothing on the hero. Two ways out if that stops being acceptable — print the status line, or give the speaker glyph a shape change while playing. Inside the dialog, where rows already carry text, U and UR say "playing…" inline.
 - `prefers-reduced-motion` is honored via Tailwind's `motion-reduce:` variant and the reduced-motion block for the dialog entrance.
 - No hover-only features. Hover only ever brightens what click and focus already reach.
 

@@ -30,7 +30,7 @@ Audio clips are committed static files in `public/audio/` (generated offline wit
 
 ## Constraints that shape code here
 
-- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, playing state shows via text plus color, `prefers-reduced-motion` is honored, nothing is hover-only. The native flag-and-speaker control is the one recorded exception to the visible-label rule.
+- Accessibility rules from the SPEC are non-negotiable: every audio control is a real `<button>` with a visible text label, `prefers-reduced-motion` is honored, nothing is hover-only. Two recorded exceptions, both in SPEC's Accessibility section: the native flag-and-speaker control carries no visible label, and the first screen shows playing state by color plus an `sr-only` announcement rather than visible text.
 - Ğ plays no sound and is not a control. Its explanation is a plain row in the pronunciation dialog.
 - Performance budget: under 150 KB first paint excluding audio, audio preloads only after first user interaction.
 - Styling: Tailwind utilities in components, design tokens in the `@theme` block in `src/styles.css`, stateful styles via `data-` attributes with `data-[...]` variants.

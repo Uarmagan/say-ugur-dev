@@ -1,20 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("shows the Lora preview", async ({ page }) => {
-  const response = await page.goto("/");
-
-  expect(response?.ok()).toBe(true);
-  await expect(
-    page.getByRole("heading", { name: "Uğur", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(
-      "Uğur is a Turkish name associated with good luck or a favorable omen.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-});
-
 test("serves both Lora Hero weights", async ({ request }) => {
   for (const weight of [400, 600]) {
     const response = await request.get(`/fonts/lora-hero-${weight}.woff2`);
@@ -26,6 +11,8 @@ test("serves both Lora Hero weights", async ({ request }) => {
 
 test("loads Lora Hero for the Turkish spelling", async ({ page }) => {
   await page.goto("/");
+  // Weight 400 only renders inside the dialog, so open it before checking.
+  await page.getByRole("button", { name: "see the pronunciation" }).click();
   await page.evaluate(() => document.fonts.ready);
 
   const fontState = await page.evaluate(() => {

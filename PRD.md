@@ -31,7 +31,7 @@ At the foot of the dialog, secondary text says:
 On the first screen:
 
 - The large name is one play control. It plays the full **“oo-er”** guide. The letters are not separate controls and carry no visual cue.
-- A small control marked with the Turkish flag and a speaker plays the full native Turkish clip. Its icon colors while playing and it shows “playing…” beside the icon.
+- A small control marked with the Turkish flag and a speaker plays the full native Turkish clip. Its icon colors while playing.
 - A quiet line, **“see the pronunciation,”** opens the pronunciation dialog. It plays nothing.
 
 Inside the pronunciation dialog:
@@ -48,7 +48,7 @@ Everywhere:
 
 - Desktop supports hover and click. Phones support tap.
 - Keyboard users can reach and play every audio control, and can open and close the dialog.
-- Playback has a clear active state — text as well as color — without adding noise to the page.
+- Playback has an active state that adds no noise. The first screen carries no “playing…” text — it read as clutter on a page this bare — so the state is announced to screen readers and shown by color on the native control. The dialog rows, which already carry text, say “playing…” inline.
 
 ## Audio and content
 
@@ -109,7 +109,7 @@ The original idea was letters warming in sequence as a clip plays. The hero is n
 ## Accessibility and privacy
 
 - Support reduced-motion settings.
-- Do not rely on motion or color alone.
+- Do not rely on motion alone. Color is the only visible playing signal on the first screen, a trade made to keep the page quiet — screen readers get the state announced.
 - Provide text for every audio clip.
 - Every control carries a name a screen reader can read. One control, the native flag-and-speaker button, shows no text until it plays — it is the single icon-only control on the page and its label is spoken, not printed.
 - Use clear focus states.

@@ -14,7 +14,7 @@ Terms this project uses, as PRD.md and SPEC.md define them. Use these words in i
 - **Segment** — one part of the name: **U**, **Ğ**, **UR**. Segments live as rows in the dialog, not as separate controls in the hero.
 - **Ğ row** — the dialog row reading "no sound of its own — it just stretches the u". The only place the page explains Ğ. Ğ plays no sound, ever, and is not a button.
 - **Meaning line** — "Uğur is a Turkish name associated with good luck or a favorable omen." Sits at the foot of the dialog as plain secondary text, never as a reward for playing.
-- **Playing state** — how a control shows it is the one playing: the accent color *and* the word "playing…". Never color alone.
+- **Playing state** — which clip is running. On the first screen it shows as the accent color on the native control and is announced through an `sr-only` status region. In the dialog, the U and UR rows say "playing…" inline.
 - **Player** — the framework-free module in `src/audio/player.ts` that owns playback. React observes it through `usePlayerState`, never mirrors it.
 - **Manifest** — the clip list in `src/audio/clips.ts`.
 - **Phasing fallback** — while `oo-slow` and `er-quick` are absent from the manifest, U and UR play the full English clip.

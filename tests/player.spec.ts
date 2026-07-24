@@ -119,15 +119,27 @@ test("preload() during playback never interrupts the clip", async ({
 
   const result = await page.evaluate(async (url) => {
     const player = (await import(url)) as Player;
-    player.preload();
-    player.play("ugur-english");
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    const started = await new Promise<boolean>((resolve) => {
+      // Buffering time varies with machine load, so wait for real progress
+      // rather than sampling at a fixed moment.
+      const deadline = setTimeout(() => resolve(false), 5000);
+      const poll = setInterval(() => {
+        if (player.getCurrentTime() > 0.05) {
+          clearTimeout(deadline);
+          clearInterval(poll);
+          resolve(true);
+        }
+      }, 20);
+      player.preload();
+      player.play("ugur-english");
+    });
+    const before = player.getCurrentTime();
 
     player.preload(); // a stray pointer-down mid-playback
 
     await new Promise((resolve) => setTimeout(resolve, 300));
     const stillPlaying = player.getState().playing;
-    const advanced = player.getCurrentTime() > 0.2;
+    const advanced = player.getCurrentTime() > before;
 
     const cleared = await new Promise<boolean>((resolve) => {
       const timeout = setTimeout(() => resolve(false), 5000);
@@ -139,10 +151,11 @@ test("preload() during playback never interrupts the clip", async ({
       });
     });
 
-    return { stillPlaying, advanced, cleared };
+    return { started, stillPlaying, advanced, cleared };
   }, PLAYER_URL);
 
   expect(result).toEqual({
+    started: true,
     stillPlaying: "ugur-english",
     advanced: true,
     cleared: true,

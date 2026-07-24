@@ -17,9 +17,12 @@
 }
 
 @theme {
-  --color-background: #f7f3ea;
-  --color-text: #181816;
-  --color-accent: #587b8a;
+  --color-background: #1a1a19;
+  --color-text: #ecebe6;
+  --color-muted: #8f8d86;
+  --color-rule: #2f2f2d;
+  --color-surface: #232322;
+  --color-accent: #9db8c6;
 
   --font-hero: "Lora Hero", serif;
 
@@ -30,4 +33,46 @@
   --text-xl: 1.5rem;
   --text-2xl: 2rem;
   --text-display: 4rem;
+  --text-hero: 7.5rem;
+
+  --ease-press: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The dialog entrance. Neither @starting-style nor ::backdrop has a Tailwind
+   variant, so both live here. */
+.dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 200ms var(--ease-press),
+    transform 200ms var(--ease-press);
+}
+
+.dialog[open]::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  opacity: 1;
+  transition: opacity 200ms var(--ease-press);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    transition: opacity 200ms ease;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      transform: none;
+    }
+  }
 }

@@ -1,18 +1,37 @@
-import { PrototypePage } from "./prototype/PrototypePage";
+import { preload } from "./audio/player";
+import { usePlayerState } from "./audio/usePlayerState";
+import { NameHero } from "./components/NameHero";
+import { NativeControl } from "./components/NativeControl";
+import { PronunciationDialog } from "./components/PronunciationDialog";
+
+const STATUS = {
+  "ugur-english": "playing the guide…",
+  "ugur-turkish": "playing in Turkish…",
+} as const;
 
 export function App() {
-  // PROTOTYPE mount — dev only, so a stray merge can't ship the variants.
-  if (import.meta.env.DEV) {
-    return <PrototypePage />;
-  }
+  const { playing } = usePlayerState();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-text">
-      <div className="text-center">
-        <h1 className="font-hero text-display font-semibold">Uğur</h1>
-        <p className="font-hero mt-5 text-lg font-normal">
-          Uğur is a Turkish name associated with good luck or a favorable omen.
-        </p>
+    <main
+      onPointerDown={preload}
+      onFocus={preload}
+      className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-text"
+    >
+      <NameHero />
+
+      {/* Announced, not shown: the page stays quiet, screen readers still
+          hear which clip started. */}
+      <p role="status" className="sr-only">
+        {playing ? STATUS[playing] : ""}
+      </p>
+
+      <div className="mt-9 flex items-center gap-4 text-sm text-muted">
+        <PronunciationDialog />
+        <span aria-hidden className="text-rule">
+          ·
+        </span>
+        <NativeControl />
       </div>
     </main>
   );
