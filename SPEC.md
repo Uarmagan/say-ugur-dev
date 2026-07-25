@@ -67,7 +67,7 @@ The segment clips `oo-slow.mp3` and `er-quick.mp3` are deferred, so `public/audi
 - `ugur.dev` (and `www.ugur.dev`) get a Cloudflare redirect rule: 301 to `https://say.ugur.dev`. A redirect keeps one canonical URL for sharing and search instead of serving the site twice.
 - Deploys run through Workers Builds on push to `main`. No GitHub Actions needed.
 - `public/_headers` sets the response headers Workers Assets serves: a Content Security Policy pinned to `'self'` for every directive, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`. The policy is strict because the site earns it. Nothing here loads from a third party, so `default-src 'self'` costs nothing and turns the "no third-party requests" rule into something the browser enforces.
-- Cache: default asset caching. Audio files get content-hashed names via Vite only if we move them into `src`; since they live in `public/`, we bump filenames by hand on the rare re-record. Acceptable: the clips change almost never.
+- Cache: default asset caching. Audio files get content-hashed names via Vite only if we move them into `src`. They live in `public/`, so we bump filenames by hand on the rare re-record. Acceptable: the clips change almost never.
 
 ## Audio pipeline
 
