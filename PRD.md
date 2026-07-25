@@ -1,4 +1,4 @@
-# say.ugur.dev — Product Requirements
+# say.ugur.dev: Product Requirements
 
 ## Goal
 
@@ -38,28 +38,28 @@ Inside the pronunciation dialog:
 
 - A header gives the fixed spelling with a known word as anchor: sounds like **“oo-er,”** like **“Uber”** without the **b**. The guide, the anchor word, and the dropped letter all carry the bright text color, the words joining them stay muted.
 - One row per part of the name, and every row explains rather than plays:
-  - **U** — slow “oo,” held long.
-  - **Ğ** — no sound of its own. It just stretches the u.
-  - **UR** — quick “er.”
+  - **U**, slow “oo,” held long.
+  - **Ğ**, no sound of its own: it just stretches the u.
+  - **UR**, quick “er.”
 - The meaning line sits at the foot.
 - Escape and a click outside close the dialog, and so does a quiet **×** at the top right. Without it the panel holds nothing to press at all, and a phone has no Escape key.
 
-The rows play nothing on purpose. The slow “oo” and quick “er” clips are deferred, so a row offering to play them could only play the whole word instead — a promise it cannot keep. The name is the thing that plays.
+The rows play nothing on purpose. The slow “oo” and quick “er” clips are deferred, so a row offering to play them could only play the whole word instead, a promise it cannot keep. The name is the thing that plays.
 
 Everywhere:
 
 - Desktop supports hover and click. Phones support tap.
 - Keyboard users can reach and play every audio control, and can open and close the dialog.
-- Playback has an active state that adds no noise. The page carries no “playing…” text — it read as clutter on a page this bare — so the native control shows color and a screen reader hears the state announced.
+- Playback has an active state that adds no noise. The page carries no “playing…” text. It read as clutter on a page this bare, so the native control shows color and a screen reader hears the state announced.
 
 ## Audio and content
 
 Use saved audio made with Gemini 3.1 Flash TTS. Commit and serve each clip as a static file.
 
-Version 1 ships two clips. Both are done and live in `public/audio/` — silence-trimmed, matched at −16 LUFS, mono 48 kbps MP3:
+Version 1 ships two clips. Both are done and live in `public/audio/`: silence-trimmed, matched at −16 LUFS, mono 48 kbps MP3:
 
-- Full native Turkish **Uğur** — `ugur-turkish.mp3`
-- Full English guide **“oo-er”** — `ugur-english.mp3`
+- Full native Turkish **Uğur**: `ugur-turkish.mp3`
+- Full English guide **“oo-er”**: `ugur-english.mp3`
 
 Deferred to a later release:
 
@@ -97,8 +97,12 @@ The design language is “Still,” picked from four prototypes. Dark and quiet.
 - One muted blue for active playback
 - Large, centered **Uğur** in a refined serif
 - Wide spacing and ample empty space
-- Few controls and no decorative clutter
+- Few controls, and nothing decorative in the centred column
 - No glow anywhere
+
+One decoration ships on purpose, outside that column: a pixel mascot in the bottom right corner. A second after load it climbs into view, blinks once, points at the name, and pops a speech bubble reading **“Sound on, click my name.”**
+
+It earns its place. A page this bare tells a visitor nothing about the name being the play button, and the bubble says so in five words. It stays in the corner, it takes no clicks, and it stops moving after one pass rather than looping in the corner forever. Under reduced motion it appears already in its final pose, pointing, with the bubble open.
 
 Motion stays small and quick. Every pressable control dips a little on press, and the dialog fades and scales in over a fifth of a second. Reduced motion drops the scale and keeps the fade.
 
@@ -107,7 +111,7 @@ Nothing on the first screen should suggest that Ğ has its own sound. The Ğ row
 ## Accessibility and privacy
 
 - Support reduced-motion settings.
-- Do not rely on motion alone. Color is the only visible playing signal on the first screen, a trade made to keep the page quiet — screen readers get the state announced.
+- Do not rely on motion alone. Color is the only visible playing signal on the first screen, a trade made to keep the page quiet. Screen readers get the state announced.
 - Provide text for every audio clip.
 - Every control carries a name a screen reader can read. Two show no text and have their label spoken rather than printed: the native flag-and-speaker button on the first screen, and the × that closes the dialog.
 - Use clear focus states.
@@ -140,17 +144,21 @@ It should avoid harsh scores and should not store recordings.
 
 ## Launch checklist
 
-- [ ] `say.ugur.dev` loads the site.
-- [ ] `ugur.dev` opens or redirects to the same site.
-- [ ] Both full clips load and play.
-- [ ] The English guide appears exactly as **“oo-er”** in the dialog header.
-- [ ] The name plays the English guide. The flag-and-speaker control plays the native Turkish clip.
-- [ ] “See the pronunciation” opens the dialog by click, tap, and keyboard. Escape and an outside click close it.
-- [ ] The dialog names all three parts in text, plays nothing, and a screen reader reads every row.
-- [ ] Clips sit close in loudness. No clip startles at normal volume.
-- [ ] Full-name, tap, hover, and keyboard actions work.
-- [ ] Reduced-motion mode works.
-- [ ] All audio has visible text.
+- [x] `say.ugur.dev` loads the site.
+- [x] `ugur.dev` opens or redirects to the same site.
+- [x] Both full clips load and play.
+- [x] The English guide appears exactly as **“oo-er”** in the dialog header.
+- [x] The name plays the English guide. The flag-and-speaker control plays the native Turkish clip.
+- [x] “See the pronunciation” opens the dialog by click, tap, and keyboard. Escape and an outside click close it.
+- [x] The dialog names all three parts in text, plays nothing, and a screen reader reads every row.
+- [x] Clips sit close in loudness. No clip startles at normal volume.
+- [x] Full-name, tap, hover, and keyboard actions work.
+- [x] Reduced-motion mode works.
+- [x] All audio has visible text.
 - [ ] The meaning and origin line has been checked.
 - [ ] One or two Turkish speakers have approved the final clips.
-- [ ] No microphone, live generation, or recording code ships.
+- [x] No microphone, live generation, or recording code ships.
+
+What backs the ticks: `say.ugur.dev` returns 200, and `ugur.dev` and `www.ugur.dev` both return 301 to it. The Playwright suite covers the rest, clip by clip and control by control, including the dialog by keyboard and the reduced-motion behavior. Both clips measure −16.4 LUFS integrated, so they sit level with each other. Tap and hover are checked by hand, not in CI.
+
+The two open items each need a person: the dev has to confirm the meaning and origin line, and one or two Turkish speakers have to approve the clips.

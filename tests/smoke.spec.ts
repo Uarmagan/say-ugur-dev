@@ -48,16 +48,16 @@ test("serves the 1200 by 630 sharing image", async ({ page, request }) => {
   await expect(image).toHaveJSProperty("naturalHeight", 630);
 });
 
-test("serves both Lora Hero weights", async ({ request }) => {
+test("serves both Hero Serif weights", async ({ request }) => {
   for (const weight of [400, 600]) {
-    const response = await request.get(`/fonts/lora-hero-${weight}.woff2`);
+    const response = await request.get(`/fonts/hero-serif-${weight}.woff2`);
 
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("font/woff2");
   }
 });
 
-test("loads Lora Hero for the Turkish spelling", async ({ page }) => {
+test("loads Hero Serif for the Turkish spelling", async ({ page }) => {
   await page.goto("/");
   // Weight 400 only renders inside the dialog, so open it before checking.
   await page.getByRole("button", { name: "see the pronunciation" }).click();
@@ -66,20 +66,20 @@ test("loads Lora Hero for the Turkish spelling", async ({ page }) => {
   const fontState = await page.evaluate(() => {
     const hero = document.querySelector("h1");
     const loadedWeights = [...document.fonts]
-      .filter((font) => font.family === "Lora Hero" && font.status === "loaded")
+      .filter((font) => font.family === "Hero Serif" && font.status === "loaded")
       .map((font) => font.weight)
       .sort();
 
     return {
       loadedWeights,
       coversTurkishLetters:
-        document.fonts.check('400 1rem "Lora Hero"', "Ğğ") &&
-        document.fonts.check('600 1rem "Lora Hero"', "Ğğ"),
+        document.fonts.check('400 1rem "Hero Serif"', "Ğğ") &&
+        document.fonts.check('600 1rem "Hero Serif"', "Ğğ"),
       heroFamily: hero ? getComputedStyle(hero).fontFamily : "",
     };
   });
 
   expect(fontState.loadedWeights).toEqual(["400", "600"]);
   expect(fontState.coversTurkishLetters).toBe(true);
-  expect(fontState.heroFamily).toContain("Lora Hero");
+  expect(fontState.heroFamily).toContain("Hero Serif");
 });

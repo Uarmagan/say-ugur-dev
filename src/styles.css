@@ -1,19 +1,24 @@
-@import "tailwindcss";
+/* Auto source detection walks the whole repo, so committed agent-skill markdown
+   turns bare words like "grid" and "filter" into real utilities. Naming the two
+   directories that hold markup keeps that out for good. */
+@import "tailwindcss" source(none);
+@source "../src";
+@source "../index.html";
 
 @font-face {
-  font-family: "Lora Hero";
+  font-family: "Hero Serif";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/lora-hero-400.woff2") format("woff2");
+  src: url("/fonts/hero-serif-400.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Lora Hero";
+  font-family: "Hero Serif";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("/fonts/lora-hero-600.woff2") format("woff2");
+  src: url("/fonts/hero-serif-600.woff2") format("woff2");
 }
 
 @theme {
@@ -24,20 +29,15 @@
   --color-surface: #232322;
   --color-accent: #9db8c6;
 
-  --font-hero: "Lora Hero", serif;
+  --font-hero: "Hero Serif", serif;
 
   /* Tracking and leading belong to the size, not to the component. Big type
      reads too loose and too airy at body settings, so it tightens as it grows,
      small type opens up a touch to stay legible on the dark ground. */
-  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-sm--letter-spacing: 0.005em;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
   --text-xl: 1.5rem;
   --text-xl--letter-spacing: -0.01em;
-  --text-2xl: 2rem;
-  --text-2xl--letter-spacing: -0.015em;
 
   --text-display: 4rem;
   --text-display--line-height: 1.05;
@@ -74,8 +74,7 @@ html {
   cursor: pointer;
   transition:
     transform 160ms var(--ease-press),
-    color 160ms var(--ease-press),
-    opacity 160ms var(--ease-press);
+    color 160ms var(--ease-press);
 }
 
 .press:active {

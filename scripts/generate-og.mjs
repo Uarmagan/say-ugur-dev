@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
-const fontPath = new URL("../public/fonts/lora-hero-600.woff2", import.meta.url);
+const fontPath = new URL("../public/fonts/hero-serif-600.woff2", import.meta.url);
 const outputPath = new URL("../public/og.png", import.meta.url);
 const font = await readFile(fontPath);
 
@@ -18,7 +18,7 @@ await page.setContent(`
     <head>
       <style>
         @font-face {
-          font-family: "Lora Hero";
+          font-family: "Hero Serif";
           font-style: normal;
           font-weight: 600;
           src: url("data:font/woff2;base64,${font.toString("base64")}") format("woff2");
@@ -62,7 +62,7 @@ await page.setContent(`
           top: 112px;
           left: 78px;
           margin: 0;
-          font-family: "Lora Hero", serif;
+          font-family: "Hero Serif", serif;
           font-size: 372px;
           font-weight: 600;
           line-height: 0.94;

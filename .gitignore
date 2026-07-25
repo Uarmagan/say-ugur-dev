@@ -7,4 +7,10 @@ scripts/takes/
 playwright-report/
 test-results/
 .playwright-cli/
+
 .claude/worktrees/
+.claude/settings.local.json
+.claude/skills/
+.agents/
+docs/agents/
+.scratch/
