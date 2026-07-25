@@ -88,7 +88,7 @@ Three things the repo does not record. **The owner has to confirm these before a
 
 If a clip has to be redone, rebuild the generation step first and commit the script this time, so the next run leaves a trail.
 
-Any API key stays out of the repo and out of the deployed site. MP3 only: every browser plays it, and dual formats buy nothing at these file sizes.
+MP3 only: every browser plays it, and dual formats buy nothing at these file sizes.
 
 ## Playback
 
